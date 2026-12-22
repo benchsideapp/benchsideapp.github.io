@@ -8,7 +8,7 @@ $$("[data-icon]").forEach(e => { e.innerHTML = BSIcons.svg(e.dataset.icon, 26); 
 const nav = $(".nav"); const onS = () => nav.classList.toggle("on", scrollY > 8); addEventListener("scroll", onS, { passive: true }); onS();
 const menu = $(".menu"); menu.addEventListener("click", e => { if (e.target.closest("a")) menu.open = false; }); document.addEventListener("click", e => { if (!menu.contains(e.target)) menu.open = false; });
 
-/* ---- the newest release: every download button goes straight to its file; without a connection to GitHub they open the releases page ---- */
+/* ---- the newest release: every download button goes straight to its file; if that lookup fails they keep the file named in index.html ---- */
 const paint = r => {
   const a = (r.assets || []).find(x => /\.apk$/.test(x.name) && !/debug/.test(x.name)); if (!a) return;
   const v = (/(\d+\.\d+\.\d+)/.exec(r.name || a.name) || [])[1] || "", mb = Math.max(1, Math.round(a.size / 1e6));
@@ -23,7 +23,7 @@ const paint = r => {
     const q = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: "application/vnd.github+json" } }); if (!q.ok) return;
     const j = await q.json(), r = { name: j.name, body: j.body, published_at: j.published_at, assets: (j.assets || []).map(x => ({ name: x.name, size: x.size, browser_download_url: x.browser_download_url })) };
     paint(r); try { sessionStorage.setItem("bs.release", JSON.stringify({ at: Date.now(), r })); } catch (e) { /* no storage */ }
-  } catch (e) { /* the buttons already open the releases page */ }
+  } catch (e) { /* the buttons already point at a file */ }
 })();
 // an APK is no use on an iPhone, so the browser version leads there
 if (/iPhone|iPad|iPod/.test(navigator.userAgent)) { const c = $(".cta"), [d, w] = c.children; c.prepend(w); w.classList.remove("plain"); d.classList.add("plain"); w.textContent = "Open on this device"; }
