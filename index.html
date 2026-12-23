@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BenchSide, the free lab app for Android</title>
-<meta name="claude:search" content="BenchSide website: download the free Android lab app, try its tools, see all 25, install help">
+<meta name="claude:search" content="BenchSide website: download the free Android lab app, try its tools, see all 32, install help">
 <meta name="description" content="Protocols with timers, plate maps, gels, counting, bench maths and statistics in one free Android app. No ads, no account needed.">
 <link rel="canonical" href="https://benchsideapp.github.io/">
 <meta property="og:type" content="website">
@@ -16,10 +16,10 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F2F2F0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0E0E0E" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#2A2C2E" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="site.css?v=2">
+<link rel="stylesheet" href="site.css?v=3">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -28,11 +28,11 @@
   <div class="wrap">
     <a class="logo" href="#top"><img src="img/icon.svg" alt="" width="36" height="36"><span>BenchSide</span><span class="pill">Beta</span></a>
     <nav aria-label="Page">
-      <a href="#try">Try it</a><a href="#tools">Tools</a><a href="#trust">Accuracy</a><a href="#ai">AI setup</a><a href="#help">Help</a>
+      <a href="#try">Try it</a><a href="#look">Look</a><a href="#tools">Tools</a><a href="#trust">Accuracy</a><a href="#ai">AI setup</a><a href="#help">Help</a>
     </nav>
     <a class="btn small" href="#get">Get the app</a>
     <details class="menu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
-      <div><a href="#try">Try it</a><a href="#tools">Tools</a><a href="#trust">Accuracy</a><a href="#ai">AI setup</a><a href="#help">Help</a></div></details>
+      <div><a href="#try">Try it</a><a href="#look">Look</a><a href="#tools">Tools</a><a href="#trust">Accuracy</a><a href="#ai">AI setup</a><a href="#help">Help</a></div></details>
   </div>
 </header>
 
@@ -43,11 +43,11 @@
       <h1 id="h1">The lab app for when your gloves are already on</h1>
       <p class="lead">Protocols, timers, plate maps, gels and bench maths in one free Android app. The buttons are big, there are no ads, and it works without an account or a signal.</p>
       <div class="cta">
-        <a class="btn" data-apk href="https://github.com/RAGESTRM/BenchSide/releases/download/build-20/BenchSide-2.11.0-build20.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 10.500L12 15l4.500-4.500M5 19.500h14"/></svg>Download for Android</a>
+        <a class="btn" data-apk href="download/BenchSide-2.12.0.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 10.500L12 15l4.500-4.500M5 19.500h14"/></svg>Download for Android</a>
         <a class="btn plain" data-web href="https://benchsideapp.github.io/app/">Open in a browser</a>
       </div>
-      <p class="beta"><span class="pill">Open beta</span> All 25 tools are ready to use. New ones are on the way, and <a href="https://docs.google.com/forms/d/e/1FAIpQLSc9nhBUwmoAd8ySgxTupsvf3nA3JpivJBSUUfW8vHfqb-0ExQ/viewform">your ideas</a> help decide what comes next.</p>
-      <p class="meta"><span data-ver>Version 2.11.0, 4 MB</span>. Needs Android 8 or newer.</p>
+      <p class="beta"><span class="pill">Open beta</span> All 32 tools are ready to use. New ones are on the way, and <a href="https://docs.google.com/forms/d/e/1FAIpQLSc9nhBUwmoAd8ySgxTupsvf3nA3JpivJBSUUfW8vHfqb-0ExQ/viewform">your ideas</a> help decide what comes next.</p>
+      <p class="meta"><span data-ver>Version 2.12.0, 5 MB</span>. Needs Android 8 or newer.</p>
     </div>
     <div class="phone" id="heroPhone"><div class="screen"><img class="on" data-s="home" src="img/home.webp" alt="The BenchSide home screen: a greeting, today's to-do list and a search box" width="560" height="1212"></div></div>
   </div>
@@ -110,15 +110,23 @@
   <p>Start from pasted text, a PDF, a photo or a blank page.</p></div>
   <ol class="run">
     <li style="--c:var(--g1)"><div class="phone"><div class="screen"><img loading="lazy" src="img/scan.webp" width="560" height="1212" alt="The import page with four pasted steps"></div></div><h3>Paste it in</h3><p>Numbered lines become steps and “5 min” becomes a timer. This works offline.</p></li>
-    <li style="--c:var(--g3)"><div class="phone"><div class="screen"><img loading="lazy" src="img/protocol.webp" width="560" height="1212" alt="A protocol being edited, with coloured steps and a timer"></div></div><h3>Set it up once</h3><p>Add to-dos, tables, materials and links to your plate map or cell count.</p></li>
-    <li style="--c:var(--g2)"><div class="phone"><div class="screen"><img loading="lazy" src="img/run.webp" width="560" height="1212" alt="Run mode on step 1, with a timer for each of two samples"></div></div><h3>Run it</h3><p>One step at a time, with a separate timer for every sample.</p></li>
-    <li style="--c:var(--g6)"><div class="phone"><div class="screen"><img loading="lazy" src="img/done.webp" width="560" height="1212" alt="The finished run with a summary of steps, to-dos and time taken"></div></div><h3>Keep the record</h3><p>Save what you did and when as a PDF or CSV for your notebook.</p></li>
+    <li style="--c:var(--g3)"><div class="phone"><div class="screen"><img loading="lazy" src="img/protocol.webp" width="560" height="1212" alt="A protocol being edited, with coloured steps and timers"></div></div><h3>Set it up once</h3><p>Add timers, to-dos, tables, materials, and a photo of how it should look.</p></li>
+    <li style="--c:var(--g2)"><div class="phone"><div class="screen"><img loading="lazy" src="img/run.webp" width="560" height="1212" alt="A run on step 1: the first sample is being timed and the next one starts in 28 seconds"></div></div><h3>Run it</h3><p>One step at a time. Name your samples and start them a set time apart; it beeps when the next one is due.</p></li>
+    <li style="--c:var(--g6)"><div class="phone"><div class="screen"><img loading="lazy" src="img/done.webp" width="560" height="1212" alt="The finished run with a summary of steps, to-dos and time taken"></div></div><h3>Keep the record</h3><p>Every run is saved with its times and your notes. Put it in one PDF with the protocol, photos, results and graphs.</p></li>
   </ol>
 </div></section>
 
+<section class="wrap block look" id="look" aria-labelledby="h-look">
+  <div class="copy2"><h2 id="h-look">Pick the colour of your liquid</h2>
+    <p class="sub">Eight stains and buffers to choose from. The app icon changes to match, and so does this page if you tap one.</p>
+    <div class="swatches" role="radiogroup" aria-label="Colour"><button type="button" role="radio" data-t="amber" aria-checked="true" style="--s:#F2BE62"><i></i>Agar</button><button type="button" role="radio" data-t="phenol" aria-checked="false" style="--s:#F6A48E"><i></i>Phenol red</button><button type="button" role="radio" data-t="ponceau" aria-checked="false" style="--s:#F2A2C0"><i></i>Ponceau</button><button type="button" role="radio" data-t="violet" aria-checked="false" style="--s:#C6ABEC"><i></i>Crystal violet</button><button type="button" role="radio" data-t="coomassie" aria-checked="false" style="--s:#92BEF0"><i></i>Coomassie</button><button type="button" role="radio" data-t="copper" aria-checked="false" style="--s:#7ED0CB"><i></i>Copper sulfate</button><button type="button" role="radio" data-t="gfp" aria-checked="false" style="--s:#9DD68C"><i></i>GFP</button><button type="button" role="radio" data-t="graphite" aria-checked="false" style="--s:#C0C8CA"><i></i>Graphite</button></div>
+    <div class="modes" role="radiogroup" aria-label="Light or dark"><button type="button" role="radio" data-m="" aria-checked="true">Light</button><button type="button" role="radio" data-m="_d" aria-checked="false">Dark</button></div></div>
+  <div class="phone"><div class="screen" id="lookScreen"><img class="on" loading="lazy" src="img/c_amber.webp" width="560" height="1212" alt="The BenchSide home screen in the amber colour, Agar"></div></div>
+</section>
+
 <section class="wrap block" id="tools" aria-labelledby="h-tools">
-  <div class="head"><h2 id="h-tools">All 25 tools, all free</h2>
-  <p>Plus protocols, tables with statistics, and an optional assistant. Tap any of them to see its screen and what it can do.</p></div>
+  <div class="head"><h2 id="h-tools">All 32 tools, all free</h2>
+  <p>Seven of them are new and marked experimental. Plus protocols, tables with statistics, and an optional assistant. Tap any of them to see its screen and what it can do.</p></div>
   <div id="shelf"></div>
 </section>
 
@@ -128,6 +136,8 @@
       <p>Every change to the app has to pass tests that compare its answers with published values and with software you may already use.</p>
       <table><tbody>
         <tr><th scope="row">t-tests, ANOVA, post-hoc tests, line fits</th><td>SciPy</td></tr>
+        <tr><th scope="row">qPCR fold changes, growth rates, Km and Vmax</th><td>SciPy, on random test data</td></tr>
+        <tr><th scope="row">Restriction fragments</th><td>Biopython</td></tr>
         <tr><th scope="row">Primer Tm, protein mass and pI</th><td>Biopython and ProtParam</td></tr>
         <tr><th scope="row">Rotor radii</th><td>The maker's stated speed and force</td></tr>
       </tbody></table>
@@ -135,8 +145,8 @@
     <div><h2>What happens to your data</h2>
       <ul class="facts">
         <li><b>It stays on your phone.</b> Everything is saved there first. There are no ads and no tracking.</li>
-        <li><b>Google sign-in is optional.</b> It keeps your devices in step through a hidden folder in your own Google Drive.</li>
-        <li><b>Your account holds only</b> your email, name, photo and app preferences. Your research data is not in it.</li>
+        <li><b>Google sign-in is optional.</b> It keeps your devices in step through a BenchSide folder in your own Google Drive. The app sees only the files it made.</li>
+        <li><b>Your account holds only</b> your email, name, photo and app preferences. Your research data is not in it, and you can delete the account in the app.</li>
         <li><b>The assistant is optional too.</b> It uses <a href="#ai">your own AI key</a>, and your questions go straight to the service you choose.</li>
       </ul></div>
   </div>
@@ -147,10 +157,10 @@
   <div class="fill"><div class="wrap">
     <div class="card">
       <img src="img/icon-192.png" alt="" width="88" height="88" loading="lazy">
-      <div><h2 id="h-get">Get BenchSide <span class="pill">Beta</span></h2><p data-verlong>Version 2.11.0, 4 MB, released 23 December 2026</p></div>
-      <a class="btn" data-apk href="https://github.com/RAGESTRM/BenchSide/releases/download/build-20/BenchSide-2.11.0-build20.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 10.500L12 15l4.500-4.500M5 19.500h14"/></svg>Download the APK</a>
+      <div><h2 id="h-get">Get BenchSide <span class="pill">Beta</span></h2><p data-verlong>Version 2.12.0, 5 MB, released 23 December 2026</p></div>
+      <a class="btn" data-apk href="download/BenchSide-2.12.0.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 10.500L12 15l4.500-4.500M5 19.500h14"/></svg>Download the APK</a>
       <div class="qr"><svg role="img" aria-label="QR code for the BenchSide download page" viewBox="0 0 33 33" class="segno"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#16201c" d="M2 2.5h7m3 0h1m2 0h2m1 0h4m2 0h7m-29 1h1m5 0h1m1 0h4m2 0h2m1 0h1m1 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m5 0h3m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h3m2 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m3 0h4m1 0h1m1 0h3m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h3m1 0h5m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m5 0h1m1 0h1m2 0h1m1 0h2m3 0h1m2 0h1m-28 1h1m1 0h2m1 0h1m2 0h1m3 0h1m1 0h1m1 0h1m4 0h2m2 0h1m2 0h1m-27 1h1m3 0h1m1 0h4m1 0h1m4 0h1m1 0h1m2 0h1m2 0h3m-29 1h3m1 0h1m3 0h2m5 0h3m1 0h1m1 0h1m1 0h1m3 0h1m-28 1h2m1 0h5m1 0h2m5 0h2m3 0h2m2 0h1m1 0h2m-26 1h3m2 0h1m2 0h1m1 0h1m2 0h3m1 0h1m1 0h1m2 0h1m2 0h1m-29 1h3m1 0h3m4 0h1m2 0h1m5 0h1m1 0h1m2 0h1m1 0h2m-29 1h2m1 0h2m6 0h4m1 0h4m2 0h1m1 0h2m1 0h1m-28 1h2m3 0h3m2 0h1m3 0h1m1 0h2m3 0h2m2 0h1m1 0h2m-27 1h1m1 0h1m2 0h4m1 0h1m1 0h1m1 0h2m2 0h3m2 0h2m1 0h1m-29 1h1m2 0h1m1 0h2m1 0h1m4 0h1m3 0h2m4 0h2m2 0h2m-28 1h1m1 0h3m5 0h2m4 0h1m1 0h1m5 0h1m1 0h1m-28 1h1m1 0h1m3 0h4m2 0h1m3 0h3m1 0h5m-17 1h3m2 0h1m5 0h2m3 0h1m1 0h3m-29 1h7m3 0h2m2 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m3 0h1m1 0h3m1 0h2m2 0h1m3 0h2m2 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h4m2 0h5m3 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m1 0h3m8 0h2m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h3m7 0h3m2 0h3m2 0h1m-29 1h1m5 0h1m3 0h4m2 0h5m2 0h2m2 0h1m-28 1h7m1 0h1m1 0h3m2 0h3m1 0h2m1 0h1m1 0h1m2 0h2"/></svg><p>On a computer? Scan this with your phone.</p></div>
-      <div class="new"><h3>New in this version</h3><p data-new>Opening animation on every fresh launch, colony counter finds the plate by itself, line icons on the tool tiles, Gemini and Groq need only a key</p></div>
+      <div class="new"><h3>New in this version</h3><p data-new>A new look in eight colours, seven experimental tools from qPCR to a freezer map, named samples with staggered timers, photos on protocol steps, and reports in one PDF</p></div>
     </div>
     <div class="how"><h3>Installing it</h3>
       <ol>
@@ -214,6 +224,7 @@
     <details><summary>Play Protect shows a warning</summary><p>Google shows this for apps it has not seen often. Check that the file came from this page. If it did, choose <b>More details</b>, then <b>Install anyway</b>. If you are not comfortable with that, the browser version needs no install.</p></details>
     <details><summary>It says “App not installed”</summary><p>Check that you have some free storage and that the download finished, then try again. If it still fails, the copy already on your phone may be signed differently. Save a backup from <b>Settings</b> in BenchSide first, because uninstalling deletes what is stored on the phone. Then uninstall it, install the new file and restore the backup.</p></details>
     <details><summary>A timer finished but nothing rang</summary><p>Allow notifications and alarms for BenchSide in your phone's settings, and check that the phone is not on silent or Do Not Disturb. In a browser, timers only ring while the page is open.</p></details>
+    <details><summary>I used the old browser address and my work is missing</summary><p>Browsers keep saved work separately for each address. Open the old address in the same browser and tap <b>Move my work and open it</b>. If you sync with Google Drive, signing in here brings it back as well.</p></details>
     <details><summary>My things are not on my other device</summary><p>Sign in with the same Google account on both, open the app on both while they are online, and look at the cloud symbol at the top of Home.</p></details>
     <details><summary>I deleted something by mistake</summary><p>Look in the <b>Bin</b>. Deleted items stay there for 30 days.</p></details>
     <details><summary>The colony counter finds too few or too many</summary><p>Get the whole plate in the photo, on a dark, even background without glare, and check that the dashed ring sits on the plate. Then change the sensitivity, or tap the photo to add and remove colonies yourself.</p></details>

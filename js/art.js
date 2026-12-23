@@ -163,6 +163,40 @@ const H = (i, x, y) => ball("h" + i, x, y, 5, "#FFFFFF", "#EEF2F5", "#B4C2CC"), 
       for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const k = j === 3 && i === 3 ? 2 : i === 3 || j === 0 ? 1 : 0; q += r(35 + i * 13, 37 + j * 12.500, 11, 9.500, 2.600, lin("k" + k, kc[k]), K, 1.200) + p(`M${37.500 + i * 13} ${39 + j * 12.500}h6`, "none", "#FFFFFF", 1, 'opacity=".8"'); }
       return ground(60, 36, 95) + q;
     },
+    qpcr() {
+      let q = paper("sh", 10, 8, 76, 62, 6) + p("M20 16v44h58", "none", K, 2) + p("M20 50h58", "none", "#C1532C", 1.300, 'stroke-dasharray="3 3"');
+      [["#8C5BB5", 0], ["#3E9B5C", 11], ["#2F7FB0", 21]].forEach(([k, d]) => { q += p(`M20 59h${8 + d}c13 0 9-36 ${20 - d * .3} -${39 - d * .35}h${28 - d * .7}`, "none", k, 2.700); });
+      const tb = (i, x, a, b) => tube("t" + i, x, 60, 11, 30, 73, a, b) + r(x - 2, 54, 15, 7, 2.500, lin("c" + i, ["#FFFFFF", "#C9D6DF"]), K, 1.400);
+      return ground(66, 44, 95) + q + tb(0, 62, "#C9A5E6", "#8C5BB5") + tb(1, 79, "#A5DDB5", "#3E9B5C") + tb(2, 96, "#A9CDF0", "#2F7FB0");
+    },
+    growth() {
+      const T = (i, x, lv, a, b, n) => { let o = tube("g" + i, x, 18, 20, 70, lv, a, b); for (let j = 0; j < n; j++) o += r(x + 4 + (j * 7) % 10, lv + 7 + (j * 9.500) % (78 - lv - 4), 6, 3, 1.500, "#FFF6D8", "#8A6A1C", .9, `transform="rotate(${(j * 47) % 80 - 40} ${x + 7 + (j * 7) % 10} ${lv + 8 + (j * 9.500) % (78 - lv - 4)})"`); return o + r(x - 2, 11, 24, 9, 3, lin("k" + i, ["#9CD7AE", "#3E9B5C", "#26784B"], "h"), K, 1.500); };
+      return ground(60, 46, 94) + T(0, 16, 42, "#FBF6E2", "#F1E6BD", 1) + T(1, 50, 38, "#F8E9B5", "#E8CB74", 4) + T(2, 84, 34, "#F2D88A", "#D6A93E", 8) + p("M22 6c22-5 48-5 72-1", "none", K, 0);
+    },
+    kinetics() {
+      return ground(56, 42, 94) + p("M79 25A35 35 0 1 0 79 77L52 51z", "#16201C", "none", 0, 'opacity=".14" transform="translate(2.500 3.500)"') + p("M79 25A35 35 0 1 0 79 77L52 51z", rad("en", ["#FBD9C9", "#E98A62", "#B4481F"]), K, 1.900) + shine("M28 40a27 27 0 0 1 16-13", 4, .7) + c(45, 32, 3.400, K)
+        + ball("s1", 88, 51, 9, "#D6ECFB", "#5FA8D9", "#1F5F86") + ball("s2", 106, 29, 6.500, "#D6ECFB", "#5FA8D9", "#1F5F86") + ball("s3", 108, 70, 6.500, "#D6ECFB", "#5FA8D9", "#1F5F86") + p("M74 51h2", "none", K, 2.200);
+    },
+    digest() {
+      const a = (q, d) => { const t = d * Math.PI / 180; return `${n(50 + q * Math.cos(t))} ${n(52 + q * Math.sin(t))}`; }, ring = (w, k) => p(`M${a(33, -16)}A33 33 0 1 1 ${a(33, -62)}`, "none", k, w), s = p(`M${a(33, 60)}A33 33 0 0 1 ${a(33, 130)}`, "none", "#F2BE62", 8);
+      const blade = (tr, k) => g(tr, p("M0 0l5-31c4 4 4 12 1 31z", lin("bl", ["#FFFFFF", "#B9C7D1"], "h"), K, 1.400) + c(3, 11, 8, "none", K, 7.500) + c(3, 11, 8, "none", k, 4.500));
+      return ground(58, 44, 95) + `<g opacity=".13" transform="translate(2.500 3.500)">${ring(12, "#16201C")}</g>` + ring(12, K) + ring(8, "#4A78C9") + s + g("translate(93 40) rotate(-118)", blade("rotate(17)", "#D45B8E") + blade("translate(1 0) rotate(-19)", "#D45B8E") + c(2.500, 1, 2, "#FFFFFF", K, 1.200));
+    },
+    reader() {
+      let q = r(12, 46, 96, 42, 9, "#16201C", "none", 0, 'opacity=".14" transform="translate(2.500 3.500)"') + r(12, 46, 96, 42, 9, lin("bd", ["#FFFFFF", "#DDE8EC", "#B9CBD3"]), K, 1.900) + r(20, 53, 64, 28, 4, "#EAF6F5", K, 1.500);
+      for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) q += c(26.500 + i * 10.200, 58.500 + j * 8.500, 3.400, ["#E0F1F0", "#A6DDD3", "#5FBDB9", "#2A9C97", "#1C7C78", "#0F5E5B"][Math.max(0, Math.min(5, i + (j % 2)))], K, 1.100);
+      return ground(60, 48, 95) + p("M44 40l-8 14h34l-8-14z", lin("bm", [["#FFE08A", 0, .95], ["#FFE08A", 1, .25]]), "none", 0) + r(40, 22, 26, 19, 5, lin("hd", ["#5BB5B2", "#236E6C"]), K, 1.800) + p("M53 22v-9h34v33", "none", K, 4.500) + p("M53 22v-9h34v33", "none", "#9DB8C6", 2) + q + c(96, 60, 3.600, "#4FB06C", K, 1.300) + p("M92 72h9", "none", K, 2.200);
+    },
+    stock() {
+      const bot = (i, x, y, w, h, a, b, cap, lab) => r(x, y, w, h, 5, lin("b" + i, [a, "#FFFFFF", a, b], "h"), K, 1.700) + r(x + w * .22, y - 11, w * .56, 12, 2.500, lin("c" + i, cap, "h"), K, 1.600) + r(x + 2.500, y + h * .3, w - 5, h * .42, 2, "#FFFFFF", K, 1.100) + p(`M${x + 6} ${n(y + h * .43)}h${n(w - 12)}M${x + 6} ${n(y + h * .57)}h${n(w - 17)}`, "none", lab, 2);
+      return ground(60, 50, 96) + bot(0, 14, 34, 25, 47, "#F6DB97", "#C99A1E", ["#F5F8FA", "#93A6B4"], "#C1532C") + bot(1, 45, 24, 29, 57, "#C4E2F5", "#6FA9CF", ["#4A90D9", "#1F5F9E"], "#2F7FB0") + bot(2, 80, 45, 24, 36, "#F4C1D3", "#C24A84", ["#8C5BB5", "#5E3A80"], "#8A2F5B") + r(5, 80, 110, 9, 3, lin("sh", ["#D9A066", "#A8672C"]), K, 1.900);
+    },
+    freezer() {
+      let q = p("M20 40L36 18h66L92 40z", lin("in", ["#C9DCE8", "#F3F9FC"]), K, 1.700); const k = [["#F9C2D5", "#D45B8E", "#9C2E62"], ["#BFDDF6", "#4C8FD0", "#285F9A"], ["#C8EBC9", "#4FB06C", "#26784B"], ["#FBDFA0", "#E5A02C", "#A86C0C"]];
+      [[36, 0], [28, 1]].forEach(([y, w]) => { for (let i = 0; i < 5; i++) { const h = k[(i + w * 2) % 4], X = 34 - w * -5 + i * 13; if (w || i !== 3) q = (w ? "" : q) && q + r(X - 4.500, y - 7, 9, 12, 2.500, lin("t" + w + i, h, "h"), K, 1.300) + el(X, y - 7, 4.500, 1.900, h[0], K, 1.100); } });
+      const flake = (x, y, z) => { let o = ""; for (let i = 0; i < 3; i++) o += `<g transform="rotate(${i * 60} ${x} ${y})">${p(`M${x} ${y - z}v${2 * z}M${n(x - z * .3)} ${n(y - z * .85)}l${n(z * .3)} ${n(z * .3)} ${n(z * .3)} ${n(-z * .3)}M${n(x - z * .3)} ${n(y + z * .85)}l${n(z * .3)} ${n(-z * .3)} ${n(z * .3)} ${n(z * .3)}`, "none", "#2F7FB0", 2.200)}</g>`; return o; };
+      return ground(58, 46, 95) + q + p("M92 40l10-22v46L92 88z", lin("sd", ["#B7CFDD", "#7E9DB0"]), K, 1.800) + r(16, 40, 76, 48, 4, lin("fr", ["#FFFFFF", "#DCEAF3"]), K, 1.900) + flake(54, 64, 16);
+    },
     data() {
       let q = paper("sh", 8, 10, 74, 62, 5) + p("M8 24V15a5 5 0 0 1 5-5h64a5 5 0 0 1 5 5v9z", lin("hd", ["#9DB7E8", "#5C80C9"]), K, 1.700) + p("M8 24h74M8 36h74M8 48h74M8 60h74M30 10v62M56 10v62", "none", "#8FA5B5", 1.100) + r(8, 10, 74, 62, 5, "none", K, 1.700) + p("M13 30h11M35 30h14M13 42h9M35 42h16M13 54h11M35 54h11M13 66h8M35 66h13", "none", "#A9B6C0", 2.400);
       q += paper("ch", 46, 34, 66, 55, 6) + p("M54 41v40h51", "none", K, 2);

@@ -2,27 +2,19 @@
 "use strict";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const APP = "https://benchsideapp.github.io/app/", REPO = "RAGESTRM/BenchSide";
+const APP = "https://benchsideapp.github.io/app/";
 const el = (t, a = {}, h = "") => { const e = document.createElement(t); for (const k in a) k === "class" ? e.className = a[k] : e.setAttribute(k, a[k]); e.innerHTML = h; return e; };
 $$("[data-icon]").forEach(e => { e.innerHTML = BSIcons.svg(e.dataset.icon, 26); });
 const nav = $(".nav"); const onS = () => nav.classList.toggle("on", scrollY > 8); addEventListener("scroll", onS, { passive: true }); onS();
 const menu = $(".menu"); menu.addEventListener("click", e => { if (e.target.closest("a")) menu.open = false; }); document.addEventListener("click", e => { if (!menu.contains(e.target)) menu.open = false; });
 
-/* ---- the newest release: every download button goes straight to its file; if that lookup fails they keep the file named in index.html ---- */
-const paint = r => {
-  const a = (r.assets || []).find(x => /\.apk$/.test(x.name) && !/debug/.test(x.name)); if (!a) return;
-  const v = (/(\d+\.\d+\.\d+)/.exec(r.name || a.name) || [])[1] || "", mb = Math.max(1, Math.round(a.size / 1e6));
-  $$("[data-apk]").forEach(b => { b.href = a.browser_download_url; });
-  $$("[data-ver]").forEach(b => { b.textContent = `Version ${v}, ${mb} MB`; });
-  $("[data-verlong]").textContent = `Version ${v}, ${mb} MB, released ${new Date(r.published_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`;
-  const c = (r.body || "").split(/###\s*Changes/)[1]; if (c) { const t = c.trim().split("\n")[0].replace(/^[-*]\s*/, "").replace(/^\d+\.\d+\.\d+:\s*/, "").trim(); if (t) $("[data-new]").textContent = t[0].toUpperCase() + t.slice(1); }
-};
+/* ---- the newest version: download/latest.json sits beside the file; if it cannot be read, the buttons keep the file named in index.html ---- */
 (async () => {
-  try { const c = JSON.parse(sessionStorage.getItem("bs.release") || "null"); if (c && Date.now() - c.at < 9e5) return paint(c.r); } catch (e) { /* no storage */ }
   try {
-    const q = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: "application/vnd.github+json" } }); if (!q.ok) return;
-    const j = await q.json(), r = { name: j.name, body: j.body, published_at: j.published_at, assets: (j.assets || []).map(x => ({ name: x.name, size: x.size, browser_download_url: x.browser_download_url })) };
-    paint(r); try { sessionStorage.setItem("bs.release", JSON.stringify({ at: Date.now(), r })); } catch (e) { /* no storage */ }
+    const q = await fetch("download/latest.json", { cache: "no-cache" }); if (!q.ok) return; const r = await q.json(); if (!/^[\w.-]+\.apk$/.test(r.file || "")) return;
+    const mb = Math.max(1, Math.round(r.size / 1e6)), v = `Version ${r.version}, ${mb} MB`;
+    $$("[data-apk]").forEach(b => { b.href = "download/" + r.file; }); $$("[data-ver]").forEach(b => { b.textContent = v; });
+    $("[data-verlong]").textContent = `${v}, released ${new Date(r.published).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`; if (r.notes) $("[data-new]").textContent = r.notes;
   } catch (e) { /* the buttons already point at a file */ }
 })();
 // an APK is no use on an iPhone, so the browser version leads there
@@ -33,7 +25,7 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent)) { const c = $(".cta"), [d, w] 
   const pool = $("#pool"), box = $("#floats"), phone = $("#heroPhone .screen"), text = $("#poolText"), front = $(".front path"), back = $(".back path");
   const N = 72, y = new Float32Array(N), v = new Float32Array(N);
   const F = [["plates", "plate", 7, "Plate maps", "Colour, volume and notes for every well."], ["gel", "gel", 6, "Gel / Blot", "Label a gel photo and read band sizes."], ["proto", "run", 2, "Protocols", "One step at a time, a timer per sample."], ["culture", "culture", 11, "Cell culture", "Passages, seeding and when to split."],
-    ["timer", "timer", 3, "Timers", "Several at once, and they ring when locked."], ["mix", "mix", 5, "Master mix", "Scales with your reactions, with extra for loss."], ["curve", "curve", 15, "Calibration curve", "Fit standards and read your unknowns."]];
+    ["timer", "timer", 3, "Timers", "Several at once, and they ring when locked."], ["mix", "mix", 5, "Master mix", "Scales with your reactions, with extra for loss."], ["qpcr", "qpcr", 4, "qPCR", "Fold changes from your Ct values."]];
   let W = 0, H = 0, xs = [], t = 0, raf = 0, seen = false, still = false, first = true, last = 0;
   const items = F.map(([art, shot, hue, name, line], i) => {
     const b = el("button", { type: "button", class: "float", "aria-pressed": "false", "aria-label": name + ". Show it on the phone", style: `--c:var(--g${hue})` }, `<span>${BSIcons.svg(art, 0, 1.6)}</span>`);
@@ -194,6 +186,19 @@ const conc = um => um >= 1000 ? nice(um / 1000) + " mM" : nice(um) + " µM";
   };
   btns.forEach((b, i) => { b.onclick = () => draw(b.dataset.p); b.onkeydown = e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); const n = btns[(i + d + btns.length) % btns.length]; draw(n.dataset.p); n.focus(); } }; });
   draw("gemini");
+})();
+
+/* ---- the colour of the liquid ---- */
+(() => {
+  const T = {"amber": ["#F2BE62", "#965A0B", "Agar"], "phenol": ["#F6A48E", "#A83E28", "Phenol red"], "ponceau": ["#F2A2C0", "#9E3063", "Ponceau"], "violet": ["#C6ABEC", "#6A3FA6", "Crystal violet"], "coomassie": ["#92BEF0", "#1F5FA8", "Coomassie"], "copper": ["#7ED0CB", "#0F6E6B", "Copper sulfate"], "gfp": ["#9DD68C", "#35702A", "GFP"], "graphite": ["#C0C8CA", "#46545A", "Graphite"]};
+  const box = $("#lookScreen"), sw = $$(".swatches button"), md = $$(".modes button"); let t = "amber", m = "";
+  const paint = () => { sw.forEach(b => { const on = b.dataset.t === t; b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1; }); md.forEach(b => { const on = b.dataset.m === m; b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1; });
+    const src = `img/c_${t}${m}.webp`; let im = $(`img[src="${src}"]`, box); if (!im) { im = el("img", { src, width: 560, height: 1212 }); box.append(im); im.offsetWidth; } im.alt = `The BenchSide home screen in ${T[t][2]}${m ? ", dark" : ""}`;
+    const go = () => { if (src !== `img/c_${t}${m}.webp`) return; $$("img", box).forEach(x => { x.classList.toggle("on", x === im); x.setAttribute("aria-hidden", String(x !== im)); }); }; im.complete ? go() : im.onload = go;
+    const R = document.documentElement.style; if (t === "amber") ["--tint-glow", "--tint-acc"].forEach(k => R.removeProperty(k)); else { R.setProperty("--tint-glow", T[t][0]); R.setProperty("--tint-acc", T[t][1]); } document.documentElement.toggleAttribute("data-tint", t !== "amber"); };
+  const keys = (l, f) => l.forEach((b, i) => { b.onclick = () => f(b); b.onkeydown = e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); const n = l[(i + d + l.length) % l.length]; f(n); n.focus(); } }; });
+  keys(sw, b => { t = b.dataset.t; paint(); }); keys(md, b => { m = b.dataset.m; paint(); });
+  if (matchMedia("(prefers-color-scheme: dark)").matches) { m = "_d"; paint(); }
 })();
 
 /* ---- all tools ---- */
