@@ -192,3 +192,6 @@ footer{border-top:2px solid var(--ink)}footer .wrap{display:flex;flex-wrap:wrap;
 .modes{display:inline-flex;border:2px solid var(--ink);border-radius:18px;overflow:hidden;background:var(--surface)}.modes button{border:0;background:none;min-height:50px;padding:0 26px;font-weight:700}.modes [aria-checked=true]{background:var(--glow)}
 @media (max-width:760px){.look{grid-template-columns:minmax(0,1fr)}.look .phone{max-width:270px;justify-self:center}.swatches{gap:10px}.swatches button{font-size:14px;padding:0 4px 10px;border-radius:16px}.swatches i{height:50px;margin:0 -4px}}
 @media (max-width:359px){.nav .logo span:not(.pill){display:none}}
+
+/* ---- privacy and terms ---- */
+.legal{max-width:calc(68ch + 40px);padding-block:clamp(36px,6vw,72px) clamp(64px,8vw,110px);display:grid;gap:16px}.legal h2{font-size:26px;margin-top:22px}.legal .muted{color:var(--muted)}.legal .lead{color:var(--ink);font-weight:500}.legal ul{margin:0;padding-left:22px;display:grid;gap:10px}.legal a{overflow-wrap:anywhere}
