@@ -1,4 +1,4 @@
-/* BenchSide: Gel / Blot labeller. Built by tools/newtools/build.py; edit the parts there, not this file. */
+/* BenchSide: Gel / Blot labeller. */
 /* GelEngine: every calculation in the tool. No DOM, no canvas, no storage.
    Positions are in page units; photo.scale is units per original pixel. */
 (function (global) {
@@ -198,7 +198,7 @@
   }
   // Lanes at given places. They count as placed by hand, so moving an end lane does not shift them.
   function setLanes(p, xs, width) { makeLanes(p, xs.length); p.lanes.width = width; p.lanes.list.forEach((l, i) => { l.x = xs[i]; l.pinned = true; }); return p; }
-  // TODO(unclear): whether the first and last lanes are anchors. Here they re-space every lane not moved by hand.
+  // Moving the first or last lane re-spaces every lane not moved by hand.
   function respace(list) {
     const n = list.length;
     let a = 0;
@@ -446,12 +446,11 @@
 
   /* ---------- annotations ---------- */
   const KIND = { box: "Box", ellipse: "Circle", label: "Label", arrow: "Arrow", edge: "Edge arrow", bracket: "Bracket", pen: "Drawing" };
-  // TODO(unclear): the recording shows only the icons of the circle, bracket and pen tools; their controls here are our own.
   function newAnnot(p, kind, at) {
     const n = p.annots.filter(a => a.kind === kind).length + 1, a = { id: uid("a"), kind, name: KIND[kind] + " " + n, color: INK, auto: kind !== "edge" }; // auto = black or white, whichever shows, until a colour is picked
     const text = { text: "", font: 13, bold: false };
     if (kind === "box" || kind === "ellipse") Object.assign(a, text, { x: at.x - 25, y: at.y - 14, w: 50, h: 28, rot: 0, dash: "solid", bw: 1.5, radius: 0, fill: 0 });
-    if (kind === "label") Object.assign(a, text, { x: at.x, y: at.y, rot: 0, boxed: false, dash: "solid", bw: 1.5, radius: 6, fill: 0 }); // TODO(unclear): Label and Tag are one tool with a switch
+    if (kind === "label") Object.assign(a, text, { x: at.x, y: at.y, rot: 0, boxed: false, dash: "solid", bw: 1.5, radius: 6, fill: 0 }); // Label and Tag are one tool with a switch
     if (kind === "arrow") Object.assign(a, text, { x1: at.x + 34, y1: at.y - 22, x2: at.x, y2: at.y, head: "solid", sw: 2 });
     if (kind === "edge") Object.assign(a, text, { side: at.x < p.crop.x + p.crop.w / 2 ? "left" : "right", y: clamp(at.y, p.crop.y, p.crop.y + p.crop.h), len: 24, head: "solid", sw: 2 });
     if (kind === "bracket") Object.assign(a, { x: at.x - 5, y: at.y - 24, w: 10, h: 48, flip: false, sw: 1.5 });
@@ -625,7 +624,7 @@
     }
     return p;
   }
-  // TODO(unclear): what sets the PNG's resolution in the original. Here 1x is the photo's own resolution.
+  // 1x is the photo's own resolution.
   const MAX_SIDE = 12000, MAX_AREA = 48e6;
   function exportSize(p, scale) {
     const native = p.image ? Math.max(2, 1 / p.photo.scale) : 3, W = Math.round(p.page.w * native), H = Math.round(p.page.h * native);
@@ -1517,7 +1516,7 @@
           else Object.assign(n, { x: Math.min(q.x, m.x), y: Math.min(q.y, m.y), w: Math.abs(m.x - q.x), h: Math.abs(m.y - q.y) });
         } };
       },
-      // TODO(unclear): what the page handles do in the original. Here they set the edge of the saved picture; nothing on the page is resized.
+      // The page handles set the edge of the saved picture; nothing on the page is resized.
       export(q) {
         const n = !hidden && nearest(E.rectHandles(p.page), q, 28), r0 = Object.assign({}, p.page); if (!n) return pan();
         return { move: (m, dx, dy) => { p.page = E.resizeRect(r0, n.h.id, n.h.x + dx, n.h.y + dy, 60); p.page.auto = false; view.auto = false; }, end: () => { view.auto = true; render(); fit(true); } };
@@ -1564,7 +1563,7 @@
     cv.addEventListener("pointerup", lift); cv.addEventListener("pointercancel", lift);
     cv.addEventListener("wheel", e => { e.preventDefault(); if (!p) return; const q = at(e), k = E.clamp(view.k * Math.exp(-e.deltaY * 0.0015), 0.15, 12); cancelAnimationFrame(glide); view.auto = false; view.x = q.sx - q.x * k; view.y = q.sy - q.y * k; view.k = k; redraw(); }, { passive: false });
     cv.addEventListener("contextmenu", e => e.preventDefault());
-    // TODO(unclear): keyboard use is not shown. Ctrl+Z, Ctrl+Y, Delete, arrow keys and Escape are a bonus.
+    // Keyboard: Ctrl+Z, Ctrl+Y, Delete, arrow keys and Escape.
     const onkey = e => {
       if (dead || !root.isConnected || !root.clientWidth) return; // hidden behind another tool: leave its keys alone
       const t = e.composedPath()[0];
@@ -1594,7 +1593,7 @@
     const seg = (label, list, cur, set) => { const box = el("div", { class: "gl-seg", role: "group", "aria-label": label }, list.map(o => el("button", { "aria-label": o[2] || o[1], "aria-pressed": String(o[0] === cur), onclick: e => { Array.from(box.children).forEach(b => b.setAttribute("aria-pressed", b === e.currentTarget)); set(o[0]); changed(); } }, o[1]))); return box; };
     const bold = (get, set) => { const b = el("button", { class: "gl-b", "aria-label": "Bold", "aria-pressed": String(get()), onclick: () => { set(!get()); b.setAttribute("aria-pressed", get()); changed(); } }, "B"); return b; };
     const mini = (d, w) => { const t = document.createElement("template"); t.innerHTML = `<svg width="${w || 28}" height="24" viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`; return t.content.firstChild; };
-    function swatch(a) { // TODO(unclear): only a colour swatch is seen in the recording; the palette is ours
+    function swatch(a) {
       const dot = el("i", { style: "background:" + a.color }), pick = c => { a.color = c; a.auto = false; dot.style.background = c; changed(); };
       return el("button", { class: "gl-swatch", "aria-label": "Colour", onclick: e => menu(e.currentTarget, close => [el("div", { class: "gl-pal" }, COLOURS.map(c => el("button", { class: "gl-swatch", "aria-label": c[1], "aria-pressed": String(c[0] === a.color), onclick: () => { close(); pick(c[0]); } }, el("i", { style: "background:" + c[0] }))), el("label", { class: "cust" }, "Another colour", el("input", { type: "color", value: a.color, "aria-label": "Another colour", oninput: q => { a.color = q.target.value; a.auto = false; dot.style.background = a.color; redraw(); }, onchange: () => changed() })))], true) }, dot);
     }
@@ -1828,7 +1827,7 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
 
-/* The ready-made ladders, copied from tools/parts/ladders_head.js so both tools show the same list. */
+/* The ready-made ladders, the same list as in tools/parts/ladders_head.js and the Ladders board; a test compares them. */
 window.BENCH_LADDERS = [
       {"id":"neb1k","cat":"dna","name":"1 kb DNA Ladder","maker":"New England Biolabs","no":"N3232","unit":"bp","bands":[[10000],[8000],[6000],[5000],[4000],[3000,1],[2000],[1500],[1000],[500]]},
       {"id":"neb1kp","cat":"dna","name":"1 kb Plus DNA Ladder","maker":"New England Biolabs","no":"N3200","unit":"bp","bands":[[10000],[8000],[6000],[5000],[4000],[3000,1],[2000],[1500],[1200],[1000,1],[900],[800],[700],[600],[500,1],[400],[300],[200],[100]]},

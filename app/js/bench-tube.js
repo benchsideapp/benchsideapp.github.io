@@ -2,8 +2,8 @@
    One colour drives the cap, its ribs, the liquid, the liquid surface and the droplets.
 
    Attributes (each also works as a JS property, and all are optional)
-     color   any CSS colour. Default is the green from the reference recording.
-     level   0 to 1, how full the tube is. Left out, it sits where the recording has it.
+     color   any CSS colour. Default is green.
+     level   0 to 1, how full the tube is. Left out, it rests at a fixed height.
      glass   "match" also tints the clear plastic with the colour. Left out, it stays pale blue.
    Size it with CSS height; the width follows.
 
@@ -73,7 +73,7 @@
     return out;
   }
 
-  /* ---------- drawing, in the recording's own pixels ---------- */
+  /* ---------- drawing ---------- */
   const TOP = "M230,183.9L216,138.6C212.8,123.7 221.1,117.5 238.3,106.5C263.8,92.2 306,78.1 343.1,77.1C357.4,77.4 368.1,80.9 371,90.8L385.9,143.4";
   const LIP = "C387.5,147.7 385,153.7 378.5,157.6L300,180L250,197.2C241.3,197.2 234.2,195.4 232.1,189.5Z";
   const RIM = "C382.6,135.7 371.6,132.9 350.4,134.8C328.5,136.5 292,146 263.1,159.4C245,167.7 236.5,175.8 230,183.9";
@@ -165,7 +165,7 @@
     }
     _paint() { const p = palette(this.getAttribute("color"), this.glass === "match"); for (const k in p) this._svg.style.setProperty("--" + k, p[k]); }
 
-    // t: seconds into the recording's loop, or null for the resting pose
+    // t: seconds into the loop, or null for the resting pose
     _draw(t) {
       this._drop += (this._goal - this._drop) * (Math.abs(this._goal - this._drop) < 0.05 ? 1 : 0.12);
       const D = this._drop;

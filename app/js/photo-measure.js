@@ -1,4 +1,4 @@
-/* BenchSide: Photo Measure. Built by tools/newtools/build.py; edit the parts there, not this file. */
+/* BenchSide: Photo Measure. */
 /* MeasureEngine: every calculation in the tool. No DOM, no canvas, no storage.
    Positions are always in the original photo's pixels. k is "photo pixels per screen pixel" wherever a size on screen matters. */
 (function (global) {
@@ -31,7 +31,7 @@
     const u = auto ? autoUnit(v, unit, dim) : unit, n = convert(v, unit, u, dim);
     return { v: n, unit: u, text: fmt(n) + " " + u + (dim === 2 ? "²" : "") };
   }
-  // TODO(unclear): what the chevrons on the length field do. Built as one step down or up, in a round amount for the size of the number.
+  // The chevrons on the length field go one step down or up, in a round amount for the size of the number.
   function step(v, dir, fine) {
     if (!(v > 0)) return dir > 0 ? 1 : v;
     const e = Math.floor(Math.log10(v * (dir < 0 ? 1 - 1e-9 : 1 + 1e-9))), s = Math.pow(10, fine ? e - 2 : e >= 1 ? e - 1 : e), n = +(Math.round(v / s) * s + dir * s).toPrecision(10);
@@ -39,7 +39,7 @@
   }
 
   /* ---------- number pad ---------- */
-  // TODO(unclear): the "x10^x" key is never pressed in the recording. Built as an exponent: 3, x10^x, minus, 6 is 3 x 10^-6.
+  // The "x10^x" key is an exponent: 3, x10^x, minus, 6 is 3 x 10^-6.
   function padKey(st, key) {
     let { m, e, fresh } = st;
     if (/^\d$/.test(key)) { if (e != null) { if (e.replace("-", "").length < 2) e += key; } else if (fresh) m = key; else if (m.replace(".", "").length < 15) m = m === "0" ? key : m + key; }
@@ -155,7 +155,7 @@
   function applyCrop(p, r) {
     const x = clamp(Math.round(r.x), 0, p.image.w - 1), y = clamp(Math.round(r.y), 0, p.image.h - 1), c = { x, y, w: clamp(Math.round(r.x + r.w), x + 1, p.image.w) - x, h: clamp(Math.round(r.y + r.h), y + 1, p.image.h) - y };
     const n = p.shapes.length; p.crop = c.w === p.image.w && c.h === p.image.h ? null : c;
-    // TODO(unclear): what a crop does to measurements. Here they keep their place on the photo.
+    // After a crop, measurements keep their place on the photo.
     p.shapes = p.shapes.filter(s => { if (s.kind === "colour" && !s.joined) return true; const b = bounds(s); return b.x < c.x + c.w && b.x + b.w > c.x && b.y < c.y + c.h && b.y + b.h > c.y || (b.x >= c.x && b.x < c.x + c.w && b.y >= c.y && b.y < c.y + c.h); });
     return n - p.shapes.length;
   }
@@ -171,7 +171,7 @@
   }
   /* Marks the pixels whose Lab distance to rgb is at most tol (100 % = 100 Lab units).
      px: { lab } or { rgba }. o: { rgb, tol, joined, sx, sy, box, alpha }. Only pixels inside box count, and see-through ones never match.
-     TODO(unclear): whether the original matches the whole photo or only the connected patch. Both are here. */
+     joined: only the connected patch, not the whole photo. */
   function select(px, w, h, o) {
     const T = labOf(o.rgb[0], o.rgb[1], o.rgb[2]), lim = o.tol * o.tol + 1e-6, b = o.box || { x: 0, y: 0, w, h }, x0 = clamp(Math.round(b.x), 0, w), y0 = clamp(Math.round(b.y), 0, h), x1 = clamp(Math.round(b.x + b.w), x0, w), y1 = clamp(Math.round(b.y + b.h), y0, h), mask = new Uint8Array(w * h);
     let n = 0, last = -1, was = 0;
@@ -208,7 +208,7 @@
     return { length: L, x1, x2: x1 + L, y, ty: y - 15 * k, text: fmt(b.length, 6) + " " + b.unit, fits: L > 0 && L <= v.w - 2 * m, tiny: L > 0 && L < 3 * k };
   }
   /* Everything drawn on the photo, as a list both the screen and the PNG paint. measure(text, size) gives a text width.
-     TODO(unclear): the two label buttons. Built as "above and left" or "below and right", for every shape at once. */
+     The two label buttons mean "above and left" or "below and right", for every shape at once. */
   function scene(p, k, measure, o) {
     o = o || {}; const ops = [], late = [], v = visible(p), col = p.color, halo = opposite(col), S = TEXT * k, up = p.side === "tl";
     const path = (d, x) => ops.push(Object.assign({ t: "path", d, stroke: col, w: 1.8 * k, halo }, x));
@@ -871,7 +871,7 @@ const svg = (d, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
       scale() {
         const b = p.bar, g = E.barGeometry(p, E.exportUnit(p)), cur = b.corner, spot = (id, name, d) => [id, small('<rect x="2.500" y="4" width="19" height="16" rx="2.500"/>' + `<path d="${d}" stroke-width="3.500"/>`), name];
         return { title: "Scale bar", text: b.on ? "Drawn on the photo and the export." : "", on: sw("Scale bar", b.on, v => { closePad(); b.on = v; changed(); render(); }), body: [
-          // TODO(unclear): whether the bar must use the reference length. Here any length works.
+          // The bar can have any length, not only the reference length.
           b.on ? [el("div", { class: "pm-line" }, number({ id: "bar", label: "Scale bar length", hint: "Length", get: () => b.length, set: v => { if (v) b.length = v; }, steps: true }), unitPick("Scale bar unit", b.unit, u => { b.length = +E.convert(b.length, b.unit, u).toPrecision(8); b.unit = u; }), swatch()),
             g.tiny ? note("warn", "This bar is too short to see at this scale.", true) : !g.fits ? note("warn", "This bar is longer than the picture, so it is not drawn.", true) : null,
             el("div", { class: "pm-row" }, el("span", { class: "lab" }, "Corner"), el("span", { class: "sp" }), seg("Corner", [spot("tl", "Top left", "M6 8h6"), spot("tr", "Top right", "M12 8h6"), spot("bl", "Bottom left", "M6 16h6"), spot("br", "Bottom right", "M12 16h6")], cur, v => { b.corner = v; changed(); }, "four"))] : null,
@@ -893,13 +893,13 @@ const svg = (d, s, w) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fi
         const same = crop && JSON.stringify(crop.r) === crop.base;
         return { title: "Crop", text: "Drag the frame. The scale stays the same.", body: [el("div", { class: "pm-row" }, p.crop ? el("button", { class: "pm-btn", onclick: () => { p.crop = null; settle().then(() => { changed(); go("crop"); render(); }); } }, ic("restore", 20), "Reset crop") : null, el("button", { class: "pm-btn main", style: "flex:1", disabled: same, onclick: applyCrop }, ic("check", 20), "Apply"))] };
       },
-      cut() { // IMPROVISED: the original has background removal on another system only
+      cut() {
         return { title: "Remove background", text: cut ? "Pink shows what will go." : "Tap the colour you want to remove.", body: [
           cut ? [slider({ label: "Tolerance", min: 0, max: 100, unit: " %", get: () => cut.tol, set: v => { cut.tol = v; } }), toggle("Connected only", cut.joined, v => { cut.joined = v; redraw(); }, "Leaves the same colour elsewhere"), slider({ label: "Soft edge", min: 0, max: 10, unit: " px", get: () => cut.feather, set: v => { cut.feather = v; } })] : null,
           !p.cuts.length && !cut ? null : el("div", { class: "pm-row" }, p.cuts.length ? el("button", { class: "pm-btn", onclick: () => { p.cuts = []; cut = null; settle().then(() => { changed(); render(); }); } }, ic("restore", 20), "Put it back") : null, cut ? el("button", { class: "pm-btn main", style: "flex:1", onclick: async () => { const c = cut; cut = null; p.cuts.push({ x: c.x, y: c.y, rgb: c.rgb, tol: c.tol, joined: c.joined, feather: c.feather, within: p.crop ? Object.assign({}, p.crop) : null }); buzz(12); const q = p; await settle("Removing the background…"); if (p === q) { changed(); render(); } } }, ic("erase", 20), "Remove") : null)].filter(n => n && (n.length == null || n.length)) };
       }
     };
-    // TODO(unclear): what the master switch hides and whether it is kept. Here it hides every measurement, on the photo and in the export, and is saved.
+    // The master switch hides every measurement, on the photo and in the export, and is saved.
     const master = () => sw("Object measurement", p.show, v => { p.show = v; naming = null; sheetH = null; changed(); render(); });
     function add(k) { const v = E.visible(p), a = { x: E.clamp(-view.x / view.k, v.x, v.x + v.w), y: E.clamp(-view.y / view.k, v.y, v.y + v.h) }, s = seen(), b = { x: E.clamp((s.w - view.x) / view.k, a.x, v.x + v.w), y: E.clamp((s.h - view.y) / view.k, a.y, v.y + v.h) }, r = b.x - a.x > v.w * 0.02 && b.y - a.y > v.h * 0.02 && !view.auto ? { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y } : v; const n = E.defaultShape(k, r); p.shapes.push(n); active = n.id; armed = false; return n; }
     // Changing the shape converts a shape nobody has touched yet. A measurement that was made is never overwritten; a new one is added.

@@ -1,5 +1,5 @@
 /* BenchSide: the cell culture flask's moving media (BenchFlask).
- * The wave data (D) is the captured loop from tools/flask_src/cell-culture-flask.html, byte for byte: six principal shapes of the media
+ * The wave data (D) holds six principal shapes of the media
  * surface plus 80 keyframes of how much of each is in play over one period. Each frame is mean + sum(coef_k * shape_k),
  * with the keyframes blended by a periodic Catmull-Rom curve, so the loop closes on itself without a seam.
  * Boards draw the flask with <svg data-flask> holding .fk-m (media) and .fk-d (deeper band); boards.js calls
