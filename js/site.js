@@ -2,7 +2,7 @@
 "use strict";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const APP = "https://ragestrm.github.io/BenchSide/", REPO = "RAGESTRM/BenchSide";
+const APP = "https://benchsideapp.github.io/app/", REPO = "RAGESTRM/BenchSide";
 const el = (t, a = {}, h = "") => { const e = document.createElement(t); for (const k in a) k === "class" ? e.className = a[k] : e.setAttribute(k, a[k]); e.innerHTML = h; return e; };
 $$("[data-icon]").forEach(e => { e.innerHTML = BSIcons.svg(e.dataset.icon, 26); });
 const nav = $(".nav"); const onS = () => nav.classList.toggle("on", scrollY > 8); addEventListener("scroll", onS, { passive: true }); onS();
