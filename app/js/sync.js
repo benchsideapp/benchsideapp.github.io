@@ -1,7 +1,7 @@
 /* BenchSide sync: keeps this device's items (protocols, tables, plate maps, runs) in step with the
  * user's account. Newest edit wins (by the item's updatedAt); deletions travel as tombstones.
- * The engine is backend-agnostic so it can be tested with a fake server; supabaseBackend() adapts it
- * to the `items` table in supabase/schema.sql. Exposes window.BenchSync. No DOM access. */
+ * The engine is backend-agnostic so it can be tested with a fake server; the real one is
+ * Google Drive (docs/js/drive.js). Exposes window.BenchSync. No DOM access. */
 (function (root) {
   "use strict";
 
@@ -90,30 +90,5 @@
     return c;
   }
 
-  /** Adapter for the Supabase `items` table (see supabase/schema.sql). userId is the signed-in user's id. */
-  function supabaseBackend(client, userId) {
-    return {
-      async pull(cursor) {
-        const rows = [];
-        let last = cursor, page = 0;
-        for (;;) {
-          let q = client.from("items").select("id,kind,data,updated_at,deleted,server_updated_at").order("server_updated_at", { ascending: true }).range(page * 500, page * 500 + 499);
-          if (cursor) q = q.gt("server_updated_at", cursor);
-          const { data, error } = await q;
-          if (error) throw new Error(error.message || "Couldn't download your data");
-          rows.push(...data);
-          if (data.length) last = data[data.length - 1].server_updated_at;
-          if (data.length < 500) break;
-          page++;
-        }
-        return { rows, cursor: last };
-      },
-      async push(rows) {
-        const { error } = await client.from("items").upsert(rows.map(r => Object.assign({ user_id: userId }, r)), { onConflict: "user_id,id", defaultToNull: false });
-        if (error) throw new Error(error.message || "Couldn't upload your changes");
-      }
-    };
-  }
-
-  root.BenchSync = { createEngine, supabaseBackend, SYNCED_KINDS };
+  root.BenchSync = { createEngine, SYNCED_KINDS };
 })(typeof window !== "undefined" ? window : globalThis);

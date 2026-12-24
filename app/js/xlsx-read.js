@@ -56,5 +56,5 @@
     const w = Math.max(0, ...rows.map(r => r.length)); rows.forEach(r => { while (r.length < w) r.push(""); });
     return rows.filter(r => r.some(Boolean));
   }
-  window.BSXlsx = { read };
+  window.BSXlsx = { read, isDateFmt, dateText };
 })();

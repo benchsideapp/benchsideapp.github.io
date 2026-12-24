@@ -153,7 +153,7 @@
       // which half of a tablet screen was tapped, and where: menus and sheets belong to that half
       this.box.addEventListener("click", e => {
         const p = e.target.closest ? e.target.closest(".bs-side,main,header") : null; if (!p) return;
-        this.fromSide = !!e.target.closest(".bs-side"); const b = e.target.closest("button,[role=button]"); if (b) this.tapAt = b.getBoundingClientRect();
+        this.fromSide = !!e.target.closest(".bs-side"); const b = e.target.closest("button,[role=button]"); if (b) this.tapAt = BSFit.rect(b);
       }, true);
       if (window.ResizeObserver) { let w0 = el.clientWidth; this.ro = new ResizeObserver(() => { const w = el.clientWidth; if (w && w !== w0) { w0 = w; this.schedule(); } }); this.ro.observe(el); }
       /* Gloves: a tap that just misses a small button (within 12 px, and not on anything else that reacts) counts as a tap on it. */
@@ -165,6 +165,10 @@
           const q = b.getBoundingClientRect(); if (Math.min(q.width, q.height) < 44) { e.stopPropagation(); b.click(); return; }
         }
       }, true);
+      this.box.addEventListener("click", e => { // the chosen number of a time wheel: type it instead of scrolling
+        const b = e.target.closest ? e.target.closest(".wopt[aria-selected=true]") : null, w = b && b.closest("[data-wheel]"); if (!w || !window.BSWheel || !this.typeWheel(w.getAttribute("data-wheel"))) return;
+        e.stopImmediatePropagation(); BSWheel.open(this.typeWheel(w.getAttribute("data-wheel")));
+      });
       this.box.addEventListener("click", e => fire("click", e));
       this.box.addEventListener("click", e => { const s = e.target.closest ? e.target.closest("[data-swbtn]") : null; if (s && window.BSApp && BSApp.swap) BSApp.swap(s); });
       this.box.addEventListener("input", e => fire("change", e));
@@ -184,6 +188,26 @@
       this.box.addEventListener("change", e => { if (e.target.localName === "select") fire("change", e); });
       this.render();
       if (this.c.componentDidMount) { try { this.c.componentDidMount(); } catch (e) { console.error(e); if (window.BSSafe) BSSafe.note(this.name, e); } }
+    }
+    /* What js/kit.js (BSWheel) needs to type into one wheel. Lengths of time carry over: 90 minutes becomes 1 h 30. A 12-hour wheel takes 14 as 2 PM. */
+    typeWheel(key) {
+      const defs = () => this.c.wheelDefs || {}, d = defs()[key]; if (!d || !d.vals || typeof d.vals[0] !== "number") return null;
+      const el = k => this.box.querySelector(`[data-wheel="${k}"]`), grid = el(key) && el(key).parentNode.parentNode.parentNode; if (!grid) return null;
+      const keys = Array.from(grid.querySelectorAll("[data-wheel]")).map(x => x.getAttribute("data-wheel")), nums = keys.filter(k => defs()[k] && typeof defs()[k].vals[0] === "number"), by = re => keys.find(k => defs()[k] && re.test(defs()[k].label));
+      const last = d.vals[d.vals.length - 1], i = nums.indexOf(key), ap = by(/^AM/), H = by(/^Hours$/), M = by(/^Minutes$/), S = by(/^Seconds$/);
+      return {
+        at: () => { const w = el(key); return w ? w.previousElementSibling : null; }, into: this.root, label: d.label, get: () => { const n = defs()[key]; return n ? n.val : 0; },
+        type: t => { const v = +t; if (d.vals.includes(v)) return v; if (H && (key === M || key === S)) return v; if (ap && key !== by(/^Minute$/) && v >= 0 && v < 24) return v; if (t.length === 2 && this.c.say) this.c.say(d.label + (/s$/.test(d.label) ? " go" : " goes") + " up to " + last); return null; },
+        set: v => {
+          if (ap && key !== by(/^Minute$/) && this.c.typedHour) { this.c.typedHour(v); this.flush(); return; }
+          if (d.vals.includes(v)) { defs()[key].put(v); this.flush(); return; }
+          if (ap) { defs()[key].put(v % 12 || 12); this.flush(); defs()[ap].put(v >= 12 ? "PM" : "AM"); this.flush(); return; }
+          const now = k => (k === key ? v : defs()[k] ? defs()[k].val : 0), all = Math.min(86399, now(H) * 3600 + now(M) * 60 + now(S));
+          [[H, Math.floor(all / 3600)], [M, Math.floor(all % 3600 / 60)], [S, all % 60]].forEach(([k, x]) => { if (defs()[k] && defs()[k].val !== x) { defs()[k].put(x); this.flush(); } });
+        },
+        step: n => { const c = defs()[key], k = c.vals.indexOf(c.val) + n; if (k >= 0 && k < c.vals.length) { c.put(c.vals[k]); this.flush(); } },
+        next: i < nums.length - 1 ? () => this.typeWheel(nums[i + 1]) : null
+      };
     }
     theme() { this.dark = isDark(); this.css = window.BSSkin ? BSSkin.css(this.css0, this.dark) : this.css0; this.style.textContent = BASE_CSS + (this.dark ? ":host{color-scheme:dark}" + toDark(this.css) : this.css); }
     schedule() { if (this.pending || this.dead) return; this.pending = true; requestAnimationFrame(() => { if (this.pending) this.render(); }); }
@@ -216,13 +240,15 @@
         const vals = this.c.renderVals();
         if (!vals.appBack) vals.appBack = () => window.BSApp && BSApp.back();
         if (!vals.appMenu) vals.appMenu = () => window.BSApp && BSApp.menu();
+        if (!this.painting) this.vals = vals;
         let html = renderNodes(compile(this.name).childNodes, [vals], ctx);
         if (window.BSSkin) html = BSSkin.html(html, this.name, this.dark);
         if (this.dark) html = toDark(html);
         if (window.BSIcons) html = BSIcons.expand(html);
         const t = document.createElement("template"); t.innerHTML = html; return t.content;
       };
-      const page = paint();
+      const page = paint(); // paint() keeps the screen's own handlers in this.vals for the back gesture
+      if (window.BSTubi) BSTubi.board(page, this.name, this.vals, this.el.clientWidth || 390);
       if (wide) this.widen(page, paint, W);
       this.handlers = ctx.handlers;
       morph(this.box, page);
@@ -252,7 +278,29 @@
         if (js !== this.saved) { this.saved = js; try { localStorage.setItem(this.key, js); } catch (e) { /* storage full or off */ } }
       }
       if (this.onRender) { try { this.onRender(this.c.state); } catch (e) { console.warn("board hook", e); } }
+      this.layers();
       if (window.BenchFlask) { try { window.BenchFlask.paint(this.root); } catch (e) { console.warn("flask", e); } } // moving media in the cell culture flask
+    }
+    /* The back gesture (BSBack in js/kit.js). What is open on this screen, outermost first: an item or folder, then Focus mode, then sheets,
+       menus and keypads (each has a cover behind it called "Close …"), then a question. Going back closes the last one with its own button. */
+    openNow() {
+      const st = this.c.state, out = [], back = () => { if (this.vals && this.vals.goBack) this.vals.goBack({ target: this.box }); };
+      if (st.screen === "list") this.direct = false; // direct: a link opened this item, so back returns to where the link was
+      if (st.screen && st.screen !== "list" && !this.direct && this.vals && this.vals.goBack) out.push(back);
+      if (st.folder && (!st.screen || st.screen === "list")) out.push(back);
+      if (st.selecting || st.reordering) out.push(back);
+      // Focus mode and Pipetting mode: the bar you drag to leave them guards against stray taps, and a back gesture is not one
+      const bar = this.box.querySelector("[role=dialog] input[type=range][aria-label*=' to exit']"), leave = bar && this.vals && (this.vals.swipeSet || this.vals.exitSlide); if (leave) out.push(() => leave({ target: { value: 100 } }));
+      this.box.querySelectorAll("button[aria-label^='Close'][style*='inset:0'],button[aria-label^='Close'][style*='inset: 0']").forEach(b => out.push(() => b.click()));
+      if (this.name === "Main" && st.focus) out.push(() => this.vals.closeKeypad());
+      const ask = this.box.querySelector("[role=alertdialog]"), no = ask && ask.querySelector("button"); if (no) out.push(() => no.click());
+      return out;
+    }
+    layers() {
+      if (!window.BSBack || this.dead) return;
+      const L = this.lay || (this.lay = []), n = this.openNow().length;
+      while (L.length > n) L.pop()();
+      while (L.length < n) { const done = BSBack.open(() => { L.splice(L.indexOf(done), 1); const now = this.openNow(), f = now[now.length - 1]; if (f) f(); this.schedule(); }, { stay: true, esc: true }); L.push(done); }
     }
     /* Tablets (js/boards-wide.js): two columns, and the tool's list beside the open item. */
     widen(page, paint, W) {
@@ -261,7 +309,7 @@
       if (split) {
         const real = this.c.state, own = "screen" in real, over = this.fromSide ? {} : { sheet: null, menuFor: null, kebab: false, dlg: null, toast: null };
         this.c.state = Object.assign({}, real, over, { screen: "list" }, "view" in real && own ? { view: "list" } : {});
-        let list = null; try { list = paint().firstElementChild; } finally { this.c.state = real; }
+        let list = null; this.painting = true; try { list = paint().firstElementChild; } finally { this.painting = false; this.c.state = real; }
         const side = document.createElement("div"), flow = e => e.localName === "header" || e.localName === "main", kids = Array.from(list.children);
         side.className = "bs-side"; kids.filter(flow).forEach(e => side.appendChild(e));
         const w = W >= 1240 ? 360 : 330; side.style.width = w + "px"; side.style.background = root.style.background || "";
@@ -284,16 +332,19 @@
       const pt = this.box.querySelector("#ptscroll"); if (pt && pt.scrollWidth <= pt.clientWidth + 2 && pt.previousElementSibling) pt.previousElementSibling.textContent = "Tap an element for details.";
       const menu = this.box.querySelector(".bs-wide>[role=menu]"), at = this.tapAt;
       if (menu && at) {
-        const R = this.box.getBoundingClientRect(), w = menu.offsetWidth, hgt = menu.offsetHeight;
+        const R = BSFit.rect(this.box), w = menu.offsetWidth, hgt = menu.offsetHeight;
         menu.style.right = "auto"; menu.style.left = Math.max(12, Math.min(R.width - w - 12, at.right - R.left - w)) + "px";
         menu.style.top = Math.max(12, Math.min(R.height - hgt - 12, at.bottom - R.top + 8)) + "px";
       }
     }
-    destroy() { this.dead = true; if (this.ro) this.ro.disconnect(); if (this.oops) this.oops.remove(); if (this.c.componentWillUnmount) { try { this.c.componentWillUnmount(); } catch (e) { console.warn(e); } } }
+    destroy() { this.dead = true; (this.lay || []).splice(0).forEach(done => done()); if (this.ro) this.ro.disconnect(); if (this.oops) this.oops.remove(); if (this.c.componentWillUnmount) { try { this.c.componentWillUnmount(); } catch (e) { console.warn(e); } } }
   }
 
-  const BASE_CSS = "input[type=range][aria-label*=' to exit']{touch-action:none}:host{all:initial;display:block;position:absolute;inset:0;font-family:'Figtree',system-ui,sans-serif;-webkit-font-smoothing:antialiased}" +
+  const BASE_CSS = (window.BSSwitch ? BSSwitch.CSS : "") + "input[type=range][aria-label*=' to exit']{touch-action:none}:host{all:initial;display:block;position:absolute;inset:0;font-family:'Figtree',system-ui,sans-serif;-webkit-font-smoothing:antialiased}" +
     ".dc-root{position:absolute;inset:0}.dc-root>*{width:100% !important;height:100% !important}button{font-family:inherit}" +
+    // the page is notebook paper, and so is the bar on top of it (--paper is in index.html); headings take the font picked for them
+    ".dc-root>div,.dc-root>div>header,.bs-side,.bs-side>header,[aria-label='Focus mode'],[aria-label='Pipetting mode']{background:var(--paper) var(--bg)!important}.dc-root>div>header,.bs-side>header{border-bottom-color:transparent!important}.bs-split{background-origin:content-box!important}" +
+    "h1,h2,h3{font-family:var(--f-head,inherit)!important}" +
     "*:focus-visible{outline:3px solid var(--accent,#965A0B);outline-offset:2px}" +
     "button[aria-label^='Remove one from']{width:38px!important;height:38px!important}" +
     // very narrow phones: the value matters more than its arrows (tap the value to type it)

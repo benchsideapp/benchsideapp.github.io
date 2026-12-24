@@ -107,7 +107,7 @@
       show(); paintShift();
     }
     const simpleKeysHTML = () => `<div class="keys4">${SIMPLE.map(([l, a, c]) => `<button type="button" class="k ${c || "num"}" data-a="${esc(a)}"${aria(a)}>${l}</button>`).join("")}</div>`;
-    const NAMES = { "@back": "Delete", "@clear": "Clear all", "@neg": "Change sign", "@eval": "Equals", "i:÷": "Divide", "i:×": "Multiply", "i:−": "Minus", "i:+": "Plus", "t:frac": "Fraction", "t:sqrt": "Square root", "f:pow:2": "Squared", "t:pow": "Power", "f:pow:−1": "Reciprocal", "@dms": "Degrees, minutes, seconds", "i:ᴇ": "Times ten to the power", "t:logb": "Logarithm to a base", "t:int": "Integral", "@sd": "Swap exact and decimal" };
+    const NAMES = { "@back": "Delete", "@clear": "AC, clear all", "@neg": "Change sign", "@eval": "Equals", "i:÷": "Divide", "i:×": "Multiply", "i:−": "Minus", "i:+": "Plus", "t:frac": "Fraction", "t:sqrt": "Square root", "f:pow:2": "Squared", "t:pow": "Power", "f:pow:−1": "Reciprocal", "@dms": "Degrees, minutes, seconds", "i:ᴇ": "Times ten to the power", "t:logb": "Logarithm to a base", "t:int": "Integral", "@sd": "Swap exact and decimal" };
     const aria = a => (NAMES[a] ? ` aria-label="${NAMES[a]}"` : "");
     function keyHTML(k) {
       const [l, a, c, s, al] = k;
@@ -286,11 +286,11 @@
     /* ================= overlays ================= */
     function overlay(html, cls) { // small popover or centred card
       const o = document.createElement("div"); o.className = "bc-ov " + (cls || ""); o.innerHTML = html; (H.layer ? H.layer() : document.body).appendChild(o);
-      const close = () => { o.remove(); document.removeEventListener("keydown", key, true); }, key = e => { if (e.key === "Escape") { e.stopPropagation(); close(); } }; document.addEventListener("keydown", key, true);
-      o.addEventListener("click", e => { if (e.target === o || e.target.closest("[data-x]")) close(); }); o.close = close; return o;
+      let back = null; const close = () => { if (back) { const b = back; back = null; b(); } o.remove(); document.removeEventListener("keydown", key, true); }, key = e => { if (e.key === "Escape") { e.stopPropagation(); close(); } }; document.addEventListener("keydown", key, true);
+      o.addEventListener("click", e => { if (e.target === o || e.target.closest("[data-x]")) close(); }); o.close = close; if (window.BSBack) back = BSBack.open(close); return o;
     }
     function decimals() {
-      const g = q(".tog").getBoundingClientRect(), o = overlay(`<div class="pop dec" role="dialog" aria-label="Decimal places" style="top:${g.bottom + 8}px;right:${Math.max(8, innerWidth - g.right - 8)}px"><b>Decimal places</b><div><button type="button" data-d="-1" aria-label="Fewer">−</button><strong></strong><button type="button" data-d="1" aria-label="More">+</button></div></div>`);
+      const g = window.BSFit ? BSFit.rect(q(".tog")) : q(".tog").getBoundingClientRect(), o = overlay(`<div class="pop dec" role="dialog" aria-label="Decimal places" style="top:${g.bottom + 8}px;right:${Math.max(8, (window.BSFit ? BSFit.w() : innerWidth) - g.right - 8)}px"><b>Decimal places</b><div><button type="button" data-d="-1" aria-label="Fewer">−</button><strong></strong><button type="button" data-d="1" aria-label="More">+</button></div></div>`);
       const p = () => { o.querySelector("strong").textContent = S.dp === null ? "Auto" : S.dp; }; p();
       o.addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (!b) return; const n = (S.dp === null ? -1 : S.dp) + Number(b.dataset.d); S.dp = n < 0 ? null : Math.min(10, n); p(); if (last && last.ok) result(last, !fresh); save(); haptic("tick"); });
     }

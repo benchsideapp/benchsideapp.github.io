@@ -1,8 +1,8 @@
 {
- "version": "2.12.0",
- "build": 21,
- "file": "BenchSide-2.12.0.apk",
- "size": 4547065,
- "notes": "A new look in eight colours, seven experimental tools from qPCR to a freezer map, named samples with staggered timers, photos on protocol steps, and reports in one PDF",
- "published": "2026-12-23T09:28:14Z"
+ "version": "2.13.0",
+ "build": 25,
+ "file": "BenchSide-2.13.0.apk",
+ "size": 4926460,
+ "notes": "Notebook paper and Tubi, alarms that ring in full with the app closed, the back gesture in every tool and menu, more alarm sounds, text size and font settings, and the same layout on every phone",
+ "published": "2026-12-24T17:16:05Z"
 }

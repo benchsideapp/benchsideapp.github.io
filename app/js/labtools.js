@@ -13,7 +13,7 @@
   const LOOK = (id, p) => `
 #${id}{--line:#CFD6D2;--edge2:var(--t-out)!important;--edge:var(--t-out)!important;--accent:var(--t-acc)!important;--accent-ink:var(--t-acci)!important;--accent-soft:var(--t-soft)!important}
 :root[data-theme="dark"] #${id},#${id}[data-theme="dark"],#${id}.${p}-dark{--bg:var(--t-bg);--surface:var(--t-sf);--surface-2:var(--t-sf2);--ink:var(--t-ink);--muted:var(--t-mut);--line:var(--t-line);--live:var(--t-live);--dead:var(--t-dead);--grid:var(--t-line)}
-#${id} .${p}-head{background:var(--bg);border-bottom-color:transparent;border-radius:0}
+#${id}{--bg:var(--t-bg);background:var(--paper) var(--bg)}#${id} .${p}-head{background:var(--paper) var(--bg);border-bottom-color:transparent;border-radius:0}#${id} .${p}-head h1{font-family:var(--f-head,inherit)}
 #${id} .${p}-head h1{font-size:20.5px;letter-spacing:-.04em}#${id} .${p}-head h1.item{font-size:18.5px;letter-spacing:-.02em}
 #${id} .${p}-eg{border-color:var(--edge)}#${id} .${p}-eg i{background:var(--pale);color:var(--ink);border-color:var(--edge)}
 #${id} .${p}-head h1 svg{box-sizing:content-box;padding:3px;border:2px solid var(--edge);border-radius:10px;background:color-mix(in srgb,var(--hue) 20%,var(--surface));transform:rotate(-4deg)}
@@ -29,7 +29,7 @@
   const deep = () => screen !== "home";
   function step() { if (deep() && !pushed) { pushed = true; try { history.pushState({ benchLab: name }, ""); } catch (e) { pushed = false; } } }
   window.addEventListener("popstate", () => {
-    if (!pushed || !api) return; pushed = false;
+    if (!pushed || !api || (history.state && history.state.benchLab)) return; pushed = false; // only a menu on top of the project was closed
     if (!deep()) return;
     api.back(); clearTimeout(timer); timer = setTimeout(step, 450); // still in the project (only a sheet was closed): be ready for the next press
   });
@@ -70,8 +70,10 @@
     if (!tool) { box.innerHTML = '<div class="card" style="margin:20px">This tool could not load. Reload the app and try again.</div>'; return null; }
     const sr = box.attachShadow({ mode: "open" }), css = document.createElement("style"), root = document.createElement("div");
     // the app's screen already starts below the status bar, so the tool adds no space of its own at the top
-    css.textContent = T.css() + LOOK(T.id, T.id === "gelRoot" ? "gl" : "pm") + `\n#${T.id}{position:absolute;--top:0px}`; root.id = T.id; sr.append(css, root);
+    css.textContent = T.css() + LOOK(T.id, T.id === "gelRoot" ? "gl" : "pm") + `\n#${T.id}{position:absolute;--top:0px}` + (window.BSFit && BSFit.w() < 340 ? `\n#${T.id} h1:not(.item) svg{display:none!important}` : ""); root.id = T.id; sr.append(css, root);
     return api = tool.mount(root);
   }
-  window.BenchLab = { mount, unmount, editing: () => screen !== "home" && (screen !== "sheet" || under !== "home"), current: () => name, api: () => api };
+  window.BenchLab = { mount, unmount, editing: () => screen !== "home" && (screen !== "sheet" || under !== "home"), current: () => name, api: () => api,
+    /** The phone's back gesture: closes the sheet or the project, straight away, however fast the presses come. */
+    phoneBack() { if (!api || !deep()) return false; clearTimeout(timer); api.back(); timer = setTimeout(step, 450); return true; } };
 })();

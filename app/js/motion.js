@@ -99,7 +99,7 @@
       ? `<button type="button" role="menuitem" data-i="${i}" style="--d:${i * 22}ms"><span class="pm-ic" style="${it.tint ? "--c:" + it.tint : ""}">${it.icon || ""}</span><span>${it.label}</span></button>`
       : `<button type="button" role="${it.checked !== undefined ? "menuitemradio" : "menuitem"}" ${it.checked !== undefined ? `aria-checked="${!!it.checked}"` : ""} data-i="${i}" class="${it.danger ? "danger" : ""}">${it.icon ? `<span class="pm-ic">${it.icon}</span>` : ""}<span class="grow">${it.label}</span>${it.checked ? '<span class="pm-tick" aria-hidden="true">✓</span>' : ""}</button>`).join("");
     document.body.append(scrim, menu);
-    const r = anchor.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, mw = menu.offsetWidth, mh = menu.offsetHeight;
+    const r = BSFit.rect(anchor), vw = BSFit.w(), vh = BSFit.h(), mw = menu.offsetWidth, mh = menu.offsetHeight;
     const below = r.bottom + 8 + mh < vh - 90 || r.top - 8 - mh < 60;
     let left = opts.grid ? Math.max(12, Math.min(vw - mw - 12, (vw - mw) / 2)) : (r.left + mw > vw - 12 ? r.right - mw : r.left);
     left = Math.max(12, Math.min(vw - mw - 12, left));
@@ -128,7 +128,7 @@
     if (opts.label) panel.setAttribute("aria-label", opts.label);
     panel.innerHTML = html;
     document.body.append(scrim, panel);
-    const r = anchor.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, mw = panel.offsetWidth, mh = panel.offsetHeight;
+    const r = BSFit.rect(anchor), vw = BSFit.w(), vh = BSFit.h(), mw = panel.offsetWidth, mh = panel.offsetHeight;
     const below = r.bottom + 8 + mh < vh - 90 || r.top - 8 - mh < 60;
     const left = Math.max(12, Math.min(vw - mw - 12, r.right - mw));
     panel.style.left = left + "px"; panel.style.top = Math.max(12, below ? r.bottom + 8 : r.top - 8 - mh) + "px";

@@ -38,15 +38,25 @@
     return "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${art}</svg>`);
   }
 
+  /* Android's clock, signal and battery icons. bars("dark") while something dark covers the top (the opening, the login page, a photo),
+     bars(null) when it has gone, bars() to set them again. Android's own "DARK" means white icons. Does nothing in a browser. */
+  const over = []; let sent = "";
+  function bars(x) {
+    if (x) over.push(x); else if (x === null) over.pop();
+    const P = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins && Capacitor.Plugins.SystemBars; if (!P || !P.setStyle) return;
+    const style = over.length || dark() ? "DARK" : "LIGHT"; if (style === sent && x !== undefined) return; sent = style;
+    try { const r = P.setStyle({ style }); if (r && r.catch) r.catch(() => { sent = ""; }); } catch (e) { sent = ""; }
+  }
   function apply() {
     const t = get(saved()), c = colours(t, dark()), s = html.style, put = (k, v) => s.setProperty(k, v);
     put("--amb", c.pool); put("--pale", c.pale); put("--accent", c.acc); put("--accent-ink", c.accInk); put("--accent-soft", c.soft); put("--warn-soft", c.note); put("--chosen", c.chosen); put("--glow", t.glow[1]); put("--fill", t.pale);
     html.setAttribute("data-tint", t.id);
     const i = document.querySelector('link[rel="icon"]'); if (i && t.id !== "amber") { i.type = "image/svg+xml"; i.href = mark(t.id); } else if (i) { i.type = "image/png"; i.href = "icons/mark.png"; }
-    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", dark() ? "#2A2C2E" : "#F2F2F0");
+    bars();
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", dark() ? "#2A2C2E" : "#F8F8F5");
   }
   function set(id) { try { localStorage.setItem("benchside.tint", JSON.stringify(get(id).id)); } catch (e) { /* storage is off */ } apply(); }
-  window.BSTheme = { THEMES, get, set, apply, mark, mix, id: () => get(saved()).id, now: isDark => colours(get(saved()), isDark === undefined ? dark() : isDark) };
+  window.BSTheme = { bars, THEMES, get, set, apply, mark, mix, id: () => get(saved()).id, now: isDark => colours(get(saved()), isDark === undefined ? dark() : isDark) };
   new MutationObserver(apply).observe(html, { attributes: true, attributeFilter: ["data-theme"] });
   apply();
 })();

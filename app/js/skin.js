@@ -13,10 +13,11 @@
 
   /* The bar at the top: no tint, no line, a bigger title, the tool's icon on its tile. */
   const TITLE_ICON = new RegExp(`<svg width="28" height="28"([^>]*?)stroke="(${HEX})"([^>]*?)style="flex:0 0 auto"`, "g");
+  const small = () => !!window.BSFit && BSFit.w() < 340;
   function header(tag) {
     return tag.replace(/^<header[^>]*>/, h => h.replace(new RegExp(`background:${HEX}`), "background:" + BG).replace(new RegExp(`border-bottom:2px solid ${HEX}`), "border-bottom:2px solid " + BG).replace("border-radius:0 0 24px 24px", "border-radius:0"))
-      .replace(TITLE_ICON, (_, a, hue, b) => `<svg width="28" height="28"${a}stroke="${mix(hue, INK, 0.82)}"${b}style="flex:0 0 auto;box-sizing:content-box;padding:3px;margin-left:-4px;border:2px solid ${INK};border-radius:10px;background:${mix(hue, "#FFFFFF", 0.2)};transform:rotate(-4deg)"`)
-      .replace(/font-weight:700;font-size:(19|20)px/g, "font-weight:700;letter-spacing:-.04em;font-size:20.5px").replace(/font-weight:700;font-size:18px/g, "font-weight:700;letter-spacing:-.02em;font-size:18.5px");
+      .replace(TITLE_ICON, (_, a, hue, b) => `<svg width="28" height="28"${a}stroke="${mix(hue, INK, 0.82)}"${b}style="flex:0 0 auto;box-sizing:content-box;padding:3px;margin-left:-4px;border:2px solid ${INK};border-radius:10px;background:${mix(hue, "#FFFFFF", 0.2)};transform:rotate(-4deg)${small() ? ";display:none" : ""}"`) // with the text set large, the name needs the room
+      .replace(/font-weight:700;font-size:(19|20)px/g, "font-weight:700;font-family:var(--f-head,inherit);letter-spacing:-.04em;font-size:20.5px").replace(/font-weight:700;font-size:18px/g, "font-weight:700;font-family:var(--f-head,inherit);letter-spacing:-.02em;font-size:18.5px");
   }
   /* Something you can choose, when it is chosen: amber, whatever colour the tool used. A swatch, a well or a base keeps its own. */
   const solid = h => "rgb(" + rgb(h).join(",") + ")"; // written as rgb() so the dark mapping leaves it alone
@@ -49,7 +50,7 @@
    * square or a card keep their size, because the square itself is pressed too. */
   const size = v => (v >= 36 && v < 48 ? 48 : v >= 26 && v < 36 ? 42 : v);
   function grow(tag) {
-    if (/position:absolute/.test(tag)) return tag;
+    if (/position:absolute|class="wopt"/.test(tag)) return tag; // the rows of a time wheel have a height of their own
     const tick = /aria-(?:pressed|checked)=/.test(tag), bare = /border:0/.test(tag); // a tick box keeps its size; an arrow inside a field only gets taller
     return tag.replace(/(["; ])((?:min-)?height:|(?:min-)?width:|flex:0 0 )(\d+)px/g, (m, a, k, v) => ((/width|flex/.test(k) && (+v > 47 || bare)) || (tick && +v < 32) ? m : a + k + size(+v) + "px"));
   }
@@ -61,16 +62,40 @@
     if (name === "Unit" && u === PALE) return tag.replace("background:" + h, "background:#FFFFFF");
     return tag;
   }
+  /* On phones, tall things and wide gaps come down a step. With the text set to its largest, tabs drop their icon so the word fits. Sizes only: no colour or outline changes here. */
+  const LOW = { 52: 48, 54: 48, 56: 50, 58: 50, 60: 52, 62: 52, 64: 56 };
+  const TAG = /<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|[^">])*)>/g;
+  const tight = st => st.replace(/(^|;)((?:min-)?height:)(\d+)px/g, (m, a, k, v) => (LOW[v] ? a + k + LOW[v] + "px" : m)).replace(/(^|;)padding:(\d+)px(?=[; ]|$)/g, (m, a, v) => (+v > 10 && +v < 22 ? a + "padding:" + (+v - 3) + "px" : m))
+    .replace(/flex-direction:column([^"]*?);gap:(\d+)px/g, (m, a, v) => (+v > 9 ? `flex-direction:column${a};gap:${+v - (+v > 13 ? 3 : 2)}px` : m));
+  function fitted(s, phone) {
+    if (!phone) return s; const narrow = small(); let svg = 0, inHead = 0, inTab = 0;
+    return s.replace(TAG, (m, end, tag, attrs) => {
+      const self = /\/$/.test(attrs);
+      if (end) { if (tag === "svg") svg--; else if (tag === "header") inHead--; else if (tag === "button") inTab = 0; return m; }
+      let out = m;
+      if (tag === "svg" && !self) { svg++; return narrow && inTab ? out.replace("<svg", '<svg display="none"') : out; }
+      if (tag === "header") inHead++;
+      const sm = !svg && / style="([^"]*)"/.exec(out), tab = /role="tab"/.test(attrs);
+      if (sm && !/data-art|class="bs-(?:level|dock|sw)/.test(attrs)) {
+        let st = sm[1];
+        if (narrow && tab) st = st.replace(/font-size:1[5-9]px/, "font-size:14px").replace(/gap:\d+px/, "gap:4px") + ";padding:0;min-width:0";
+        if (!inHead && tag !== "main" && !/position:(?:absolute|fixed)/.test(st)) st = tight(st);
+        if (st !== sm[1]) out = out.replace(sm[0], ` style="${st}"`);
+      }
+      if (tab) inTab = 1;
+      return out;
+    });
+  }
   const lines = s => s.replace(RX.line, (m, w, kind, h) => { const u = h.toUpperCase(); return u === "#FFFFFF" || red(u) ? m : `border:2px ${kind} ${INK}`; });
   const knob = (dark, a, h, b, m) => (/border-radius:50%|width:(?:1\d|2\d)px/.test(a + b) ? m : a + "background:" + chosen(dark) + b);
   function html(s, name, dark) {
-    s = s.replace(RX.head, header);
+    s = s.replace(RX.head, header).replace(/linear-gradient\(to top,#F2F2F0 62%,rgba\(242,242,240,0\)\)/g, "linear-gradient(to top,var(--bg) 62%,transparent)");
     if (dark) s = s.replace(/<div[^>]*class="bs-(level|dock)"[\s\S]*?<\/svg>/g, (m, k) => (k === "level" ? m.split(AMB).join(chosen(true)).split(PALE).join(solid(mix(now(true).chosen, "#2A2C2E", 0.55))) : m.split(AMB).join(solid(now(true).pool)).split(PALE).join(solid(now(true).pale))));
     for (const [a, b] of MAP[name] || []) s = s.split(a).join(b);
     s = s.replace(RX.pick, t => pick(t, dark)).replace(RX.pill, (m, a, h, b) => knob(dark, a, h, b, m)).replace(RX.pill2, (m, a, h, b) => knob(dark, a, h, b, m));
     if (name === "Ptable") s = s.replace(/border:2px solid #16201C;background:#E4E6E5/g, "border:2px solid #16201C;background:" + chosen(dark));
     s = s.replace(RX.track, `$1box-shadow:0 0 0 2px ${INK};background:#FFFFFF`).replace(RX.rec, `$1background:${PALE}$2color:${INK}$3`);
-    s = lines(s).replace(RX.button, t => press(t, name));
+    s = fitted(lines(s).replace(RX.button, t => press(t, name)), (window.BSFit ? BSFit.w() : innerWidth) < 600);
     const c = now(dark);
     if (dark) { // quieter outlines, and buttons in the liquid's own colour with dark text
       s = s.replace(/background:#C8323C([^"]*?)color:#FFFFFF/g, "background:rgb(150,54,58)$1color:rgb(255,255,255)"); // reset and delete stay red, not pink

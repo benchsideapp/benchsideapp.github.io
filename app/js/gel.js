@@ -775,7 +775,7 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
   };
 
-  D.pickImage = source => new Promise(done => {
+  D.pickImage = source => source === "clipboard" ? window.BSClip.read() : new Promise(done => {
     const i = document.createElement("input");
     i.type = "file"; i.accept = "image/*"; if (source === "camera") i.setAttribute("capture", "environment");
     i.style.cssText = "position:fixed;left:-99px;width:1px;height:1px;opacity:0";
@@ -944,7 +944,7 @@
     function menu(anchor, make, pad) {
       const box = el("div", { class: "gl-menu" + (pad ? " pad" : ""), role: pad ? "group" : "menu" }), close = layer(box, { clear: true });
       box.append(...make(close).filter(Boolean));
-      const r = root.getBoundingClientRect(), a = anchor.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+      const at = e => (window.BSFit ? BSFit.rect(e) : e.getBoundingClientRect()), r = at(root), a = at(anchor), w = box.offsetWidth, h = box.offsetHeight;
       box.style.left = E.clamp(a.right - r.left - w, 10, Math.max(10, r.width - w - 10)) + "px";
       const below = a.bottom - r.top + 6, H = box.parentNode.clientHeight;
       box.style.top = (below + h <= H - 10 ? below : Math.max(10, Math.min(a.top - r.top - h - 6, H - h - 10))) + "px";
@@ -1115,9 +1115,10 @@
       screen = "camera"; tell("camera"); root.style.setProperty("--tb", "100px"); const me = ++visit, here = () => screen === "camera" && me === visit; let busy = false, lost = 0;
       const native = window.BenchHost && window.BenchHost.pickImage, main = el("main", { class: "gl-cam" });
       app.replaceChildren(header("New gel", home2, null), main);
-      const pick = async from => { let f = null; try { f = await host("pickImage")(from); } catch (e) { toast(from === "camera" ? "The camera could not be opened." : "The photo could not be opened."); } if (f && screen === "camera") { stopCam(); startWith(f); } };
-      const links = () => [el("button", { class: "link", onclick: () => pick("gallery") }, "Choose from library"), el("button", { class: "link", onclick: () => { stopCam(); startWith(null); } }, "Plan without image")];
+      const pick = async from => { let f = null; try { f = await host("pickImage")(from); } catch (e) { toast(from === "camera" ? "The camera could not be opened." : from === "clipboard" ? e.message : "The photo could not be opened."); } if (f && screen === "camera") { stopCam(); startWith(f); } };
+      const links = () => [el("button", { class: "link", onclick: () => pick("gallery") }, "Choose from library"), ...(window.BSClip ? [el("button", { class: "link", onclick: () => pick("clipboard") }, "Paste from clipboard")] : []), el("button", { class: "link", onclick: () => { stopCam(); startWith(null); } }, "Plan without image")];
       const intro = (text, label, go) => main.replaceChildren(ic("camera", 52), el("p", null, text), el("button", { class: "gl-btn main", onclick: go }, label), ...links());
+      if (window.BSClip) BSClip.on(f => { if (screen === "camera") { stopCam(); startWith(f); } }, toast); // Ctrl+V, and the image you have just copied
       const again = () => setTimeout(() => { if (here()) start(); }, 800); // the device needs a moment before it can be opened again
       const start = async () => {
         if (native) return pick("camera");
@@ -1143,7 +1144,7 @@
         const l = links(), shut = el("button", { class: "gl-shut", "aria-label": "Take photo", onclick: snap, disabled: true }), ready = () => { if (v.readyState >= 2 && v.videoWidth > 16) shut.disabled = false; };
         v.addEventListener("loadeddata", ready); v.addEventListener("resize", ready);
         const poll = setInterval(() => { if (!here() || stream !== s) return clearInterval(poll); if (s.getVideoTracks()[0].readyState === "ended") return gone(); if (!snapping) ready(); }, 200); // in case an event came too early
-        main.replaceChildren(v, el("div", { class: "bar" }, l[0], shut, l[1]));
+        main.replaceChildren(v, el("div", { class: "bar" }, l[0], shut, l[l.length - 1]), ...l.slice(1, -1));
       };
       intro("Allow camera access to take photos directly in the app.", native ? "Take a photo" : "Enable camera", start);
       if (!native) try { const s = await navigator.permissions.query({ name: "camera" }); if (s.state === "granted" && here()) start(); } catch (e) { /* not supported */ }
@@ -1281,7 +1282,7 @@
       catch (e) { if (p === q) toast("The photo for this project is missing. Your labels are kept."); }
       busyBox.hidden = true; redraw();
     }
-    async function rename() { const n = await ask({ title: "Rename project", input: p.name, ok: "Save" }); if (n && p) { p.name = n; p.edited = Date.now(); setHead(); save(); } }
+    async function rename() { if (!p) return; const n = await ask({ title: "Rename project", input: p.name, ok: "Save" }); if (n && p) { p.name = n; p.edited = Date.now(); setHead(); save(); } }
     const editMenu = a => p && menu(a, c => [mi(c, "guide", "Tool guide", guide), mi(c, "pencil", "Rename", rename), mi(c, "share", "Share picture", exportPNG), mi(c, "file", "Save project file", saveFile), el("hr"),
       mi(c, "turn", "Clear annotations", async () => { if (await ask({ title: "Clear annotations?", text: "This removes every lane, label, box and callout. The photograph is kept.", ok: "Clear", danger: true })) { E.clearAnnotations(p); E.autoPage(p, measure, true); p.page.auto = true; sel = laneSel = reading = null; measuring = false; changed(); go(step === "ladder" ? "lanes" : step); } }, true),
       mi(c, "trash", "Delete project", async () => { if (await ask({ title: "Delete “" + p.name + "”?", text: "It goes to the trash. You can restore it from there.", ok: "Delete", danger: true })) { clearTimeout(timer); clearTimeout(thumbTimer); timer = null; await flush(); await thumb(); const id = p.id, gone = Array.from(dropped).filter(k => !p.image || k !== p.image.key); p = null; free2(img); img = null; if (gone.length) await dropBlobs(gone).catch(() => {}); await toTrash([id]); } }, true)]);
@@ -1334,7 +1335,7 @@
     let sheetPx = 0;
     function layout() {
       const W = root.clientWidth, H = root.clientHeight, vv = window.visualViewport;
-      const kb = vv && Math.abs(vv.scale - 1) < 0.02 ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+      const kb = vv && Math.abs(vv.scale - (window.BSFit && BSFit.zoom() === 1 ? BSFit.scale() : 1)) < 0.02 ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) / (window.BSFit ? BSFit.zoom() : 1) : 0;
       root.style.setProperty("--kb", kb > 80 ? kb + "px" : "0px");
       if (!typing) tallest = H;
       const short = typing && (kb > 80 || H < tallest - 120);
@@ -1468,7 +1469,7 @@
 
     /* ---------- touch and mouse on the stage ---------- */
     const pts = new Map(); let act = null, pinch = null, lastTap = null;
-    const at = e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; return { sx: x, sy: y, x: (x - view.x) / view.k, y: (y - view.y) / view.k }; };
+    const at = e => { const r = cv.getBoundingClientRect(), z = (window.BSFit ? BSFit.zoom() : 1), x = (e.clientX - r.left) / z, y = (e.clientY - r.top) / z; return { sx: x, sy: y, x: (x - view.x) / view.k, y: (y - view.y) / view.k }; };
     const nearest = (list, q, max) => { let b = null; list.forEach(h => { const d = Math.hypot(sx(h.x) - q.sx, sy(h.y) - q.sy); if (d <= max && (!b || d < b.d)) b = { h, d }; }); return b; };
     const pan = () => { const v = { x: view.x, y: view.y }; return { move: (q, dx, dy) => { view.auto = false; view.x = v.x + dx * view.k; view.y = v.y + dy * view.k; }, still: true }; };
     const inside = (r, q) => q.x >= r.x && q.x <= r.x + r.w && q.y >= r.y && q.y <= r.y + r.h;
@@ -1589,7 +1590,7 @@
       show(o.get());
       return el("div", { class: "gl-sl" + (o.bold ? " b" : "") }, lab, range, val, o.bold || null);
     }
-    const toggle = (label, on, set, icon) => { const b = el("button", { class: "gl-sw", role: "switch", "aria-checked": String(on), "aria-label": label, onclick: () => { const v = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", v); set(v); changed(); } }, el("i")); return el("div", { class: "gl-row" }, el("span", { class: "lab" }, icon ? ic(icon, 19) : null, label), el("span", { class: "sp" }), b); };
+    const toggle = (label, on, set, icon) => { const b = el("button", { class: "gl-sw", role: "switch", "aria-checked": String(on), "aria-label": label, onclick: () => { const v = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", v); set(v); changed(); } }, el("span", { class: "bs-sw", "aria-hidden": "true" })); return el("div", { class: "gl-row" }, el("span", { class: "lab" }, icon ? ic(icon, 19) : null, label), el("span", { class: "sp" }), b); };
     const seg = (label, list, cur, set) => { const box = el("div", { class: "gl-seg", role: "group", "aria-label": label }, list.map(o => el("button", { "aria-label": o[2] || o[1], "aria-pressed": String(o[0] === cur), onclick: e => { Array.from(box.children).forEach(b => b.setAttribute("aria-pressed", b === e.currentTarget)); set(o[0]); changed(); } }, o[1]))); return box; };
     const bold = (get, set) => { const b = el("button", { class: "gl-b", "aria-label": "Bold", "aria-pressed": String(get()), onclick: () => { set(!get()); b.setAttribute("aria-pressed", get()); changed(); } }, "B"); return b; };
     const mini = (d, w) => { const t = document.createElement("template"); t.innerHTML = `<svg width="${w || 28}" height="24" viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`; return t.content.firstChild; };
@@ -1649,8 +1650,8 @@
           el("button", { class: "gl-btn wide", onclick: () => { const b = E.contentBounds(p, measure); Object.assign(p.page, { x: b.x - 14, y: b.y - 14, w: b.w + 28, h: b.h + 28, auto: true }); view.auto = true; changed(); render(); fit(true); } }, ic("crop", 20), "Fit page to contents")];
       }
     };
-    const addPhoto = (text, main) => el("button", { class: "gl-btn wide" + (main ? " main" : ""), onclick: e => menu(e.currentTarget, c => [mi(c, "camera", "Take a photo", () => swap("camera")), mi(c, "photo", "Choose from library", () => swap("gallery"))]) }, ic("photo", 20), text);
-    async function swap(from) { let f = null; try { f = await host("pickImage")(from); } catch (e) { toast("The photo could not be opened."); } if (!f || !p) return; const old = p.image; if (await attach(p, f)) { if (old) dropped.add(old.key); view.auto = true; changed(); render(); fit(); } }
+    const addPhoto = (text, main) => el("button", { class: "gl-btn wide" + (main ? " main" : ""), onclick: e => menu(e.currentTarget, c => [mi(c, "camera", "Take a photo", () => swap("camera")), mi(c, "photo", "Choose from library", () => swap("gallery")), mi(c, "book", "Paste from clipboard", () => swap("clipboard"))]) }, ic("photo", 20), text);
+    async function swap(from) { let f = null; try { f = await host("pickImage")(from); } catch (e) { toast(from === "clipboard" ? e.message : "The photo could not be opened."); } if (!f || !p) return; const old = p.image; if (await attach(p, f)) { if (old) dropped.add(old.key); view.auto = true; changed(); render(); fit(); } }
     const sideways = () => el("button", { class: "gl-btn wide", onclick: () => { if (p.photo.lock) return toast("The photo is locked. Unlock it in the Image step."); E.rotate90(p); view.auto = true; buzz(); changed(); fit(true); } }, ic("turn", 20), "Lanes run sideways? Rotate the image 90°");
     function wheel(fill) {
       const run = el("div", { class: "run", role: "listbox", "aria-label": "Number of lanes", tabindex: 0 }), items = Array.from({ length: 19 }, (_, i) => el("button", { role: "option", tabindex: -1, onclick: () => to(i, true) }, String(i + 2)));
@@ -1817,7 +1818,7 @@
 
     return root.gelTool = {
       back() { if (layers.length) { layers[layers.length - 1].close(null); return true; } if (typing) { blurField(); return true; } if (screen === "edit" && p) { leave(); return true; } if (screen === "camera") { home2(); return true; } if (picked) { picked = null; home(); return true; } if (folder) { folder = null; home(); return true; } return false; },
-      flush, project: () => p && E.copy(p), toScreen: (x, y) => { const r = cv.getBoundingClientRect(); return { x: r.left + sx(x), y: r.top + sy(y) }; },
+      flush, project: () => p && E.copy(p), toScreen: (x, y) => { const r = cv.getBoundingClientRect(), z = (window.BSFit ? BSFit.zoom() : 1); return { x: r.left + sx(x) * z, y: r.top + sy(y) * z }; },
       unmount() { dead = true; flush(); stopCam(); watch.disconnect(); size.disconnect(); window.removeEventListener("keydown", onkey); window.removeEventListener("pagehide", flush); document.removeEventListener("visibilitychange", away); if (window.visualViewport) { visualViewport.removeEventListener("resize", layout); visualViewport.removeEventListener("scroll", layout); } root.replaceChildren(); delete root.gelTool; }
     };
   }
@@ -1880,7 +1881,7 @@ window.BENCH_LADDERS = [
 ];
 
 window.BENCH_GEL_CSS = `
-#gelRoot{--bg:#F2F2F0;--surface:#FFFFFF;--surface-2:#E7EBE9;--ink:#16201C;--muted:#5A6862;--line:#D2D9D6;--accent:#965A0B;--accent-ink:#FFFFFF;--accent-soft:#F5E6CC;--live:#25764A;--dead:#AE3434;--info:#2B5F8C;--g1:#2F7FB0;--g3:#3E9B5C;--g5:#C99A1E;--g6:#C24A84;--g14:#2A8CA6;--r:16px;--edge:var(--ink);--step:var(--g1);--grid:#E3E6E3;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);--kb:0px;--step-soft:color-mix(in srgb,var(--step) 15%,var(--surface));--step-ink:color-mix(in srgb,var(--step) 62%,var(--ink))}
+#gelRoot{--bg:#F2F2F0;--surface:#FFFFFF;--surface-2:#E7EBE9;--ink:#16201C;--muted:#5A6862;--line:#D2D9D6;--accent:#965A0B;--accent-ink:#FFFFFF;--accent-soft:#F5E6CC;--live:#25764A;--dead:#AE3434;--info:#2B5F8C;--g1:#2F7FB0;--g3:#3E9B5C;--g5:#C99A1E;--g6:#C24A84;--g14:#2A8CA6;--r:16px;--edge:var(--ink);--step:var(--g1);--grid:#E3E6E3;--top:var(--sa-t,0px);--bot:var(--sa-b,0px);--kb:0px;--step-soft:color-mix(in srgb,var(--step) 15%,var(--surface));--step-ink:color-mix(in srgb,var(--step) 62%,var(--ink))}
 :root[data-theme="dark"] #gelRoot,#gelRoot[data-theme="dark"],#gelRoot.gl-dark{--bg:#0A0A0A;--surface:#161616;--surface-2:#222222;--ink:#EDEDED;--muted:#A3A3A3;--line:#303030;--accent:#E2A048;--accent-ink:#1A1206;--accent-soft:#2E2416;--live:#5CBF89;--dead:#EF7B7B;--info:#7EB3E0;--edge:#6B6B6B;--grid:#1B1B1B;color-scheme:dark}
 #gelRoot{position:fixed;inset:0;overflow:hidden;background:var(--bg);color:var(--ink);font:500 16px/1.35 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;user-select:none;-webkit-user-select:none;text-align:left;outline:none}
 #gelRoot *,#gelRoot *::before,#gelRoot *::after{box-sizing:border-box}
@@ -1997,11 +1998,7 @@ window.BENCH_GEL_CSS = `
 #gelRoot input[type=range]:focus-visible{outline-offset:-6px;border-radius:12px}
 #gelRoot .gl-val{width:100%;height:44px;border:0;background:none;text-align:right;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;padding:0 2px;user-select:text;-webkit-user-select:text}
 #gelRoot .gl-val:focus,#gelRoot .gl-in:focus{outline:2px solid var(--step);outline-offset:-2px;border-radius:10px}
-#gelRoot .gl-sw{width:52px;height:44px;display:grid;place-items:center;flex:none}
-#gelRoot .gl-sw i{width:52px;height:30px;border-radius:99px;border:2px solid var(--edge);background:var(--surface-2);position:relative;transition:background .15s}
-#gelRoot .gl-sw i::after{content:"";position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;border:2px solid var(--edge);background:var(--surface);transition:left .15s}
-#gelRoot .gl-sw[aria-checked="true"] i{background:var(--step)}
-#gelRoot .gl-sw[aria-checked="true"] i::after{left:24px}
+#gelRoot .gl-sw{width:60px;height:48px;display:grid;place-items:center;flex:none}
 #gelRoot .gl-seg{display:flex;gap:6px}
 #gelRoot .gl-seg button{min-width:48px;height:44px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;font-weight:600;font-size:15px}
 #gelRoot .gl-seg button[aria-pressed="true"],#gelRoot .gl-b[aria-pressed="true"]{border-color:var(--edge);background:var(--step-soft);color:var(--step-ink)}
@@ -2167,9 +2164,6 @@ window.BENCH_GEL_CSS = `
 #gelRoot .gl-seg button{border-radius:14px;height:46px;border-color:var(--line);background:var(--surface);font-weight:600}
 #gelRoot .gl-seg button[aria-pressed="true"],#gelRoot .gl-b[aria-pressed="true"]{border-color:var(--edge);background:var(--on);color:var(--ink);box-shadow:none}
 #gelRoot .gl-b{border-radius:14px;height:46px}
-#gelRoot .gl-sw i{background:var(--surface-2)}
-#gelRoot .gl-sw i::after{top:3px;left:4px;width:20px;height:20px}
-#gelRoot .gl-sw[aria-checked="true"] i::after{left:24px}
 #gelRoot .gl-add{min-height:54px;border-radius:18px;background:var(--surface);color:var(--ink);font-weight:600;border-color:var(--muted)}
 #gelRoot .gl-note{border-radius:14px;background:color-mix(in srgb,var(--step) 13%,var(--surface));line-height:1.4}
 #gelRoot .gl-note.warn{background:color-mix(in srgb,#C98A2E 15%,var(--surface));border:2px solid #C98A2E}

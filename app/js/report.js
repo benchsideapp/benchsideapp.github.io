@@ -38,7 +38,7 @@
   const tableOf = x => ({ columns: (x.cells || []).slice(0, x.c), rows: Array.from({ length: Math.max(0, (x.r || 0) - 1) }, (_, i) => (x.cells || []).slice((i + 1) * x.c, (i + 2) * x.c)) });
   function linkText(x) { const id = x.itemId || x.lid || x.ref || "", nm = (id && X.linkName(id)) || x.item || "", info = id ? X.linkInfo(id) : ""; return `Uses: ${[X.toolName(x.tool), nm].filter(Boolean).join(", ")}${info ? ` (${info.replace(/ · /g, ", ")})` : ""}`; }
 
-  const clock = t => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const clock = t => BSTime.clock(t);
   const filled = t => t && t.rows && t.rows.some(r => r.some(c => String(c == null ? "" : c).trim()));
   function run(w, r) {
     const sm = r.summary || { steps: [], timers: [] }, st = X.runStats(r);

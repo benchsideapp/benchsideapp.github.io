@@ -1,7 +1,12 @@
-/* Figtree (OFL-1.1) is the app's one font from 2.8.1. */
+/* Figtree (OFL-1.1) is the app's font. Settings > Font can swap in Atkinson Hyperlegible Next, Nunito or IBM Plex Sans, or Newsreader for the headings, all OFL-1.1 (js/fit.js). The pick- names only draw the choices. */
 @font-face{font-family:"Figtree";font-style:normal;font-weight:400;font-display:swap;src:url("figtree-latin-400-normal.woff2") format("woff2")}
 @font-face{font-family:"Figtree";font-style:normal;font-weight:500;font-display:swap;src:url("figtree-latin-500-normal.woff2") format("woff2")}
 @font-face{font-family:"Figtree";font-style:normal;font-weight:600;font-display:swap;src:url("figtree-latin-600-normal.woff2") format("woff2")}
 @font-face{font-family:"Figtree";font-style:normal;font-weight:700;font-display:swap;src:url("figtree-latin-700-normal.woff2") format("woff2")}
 /* Caveat (OFL-1.1): the handwriting on the Today note, nowhere else. */
 @font-face{font-family:"Caveat";font-style:normal;font-weight:700;font-display:swap;src:url("caveat-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"pick-figtree";font-weight:700;font-display:swap;src:url("figtree-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"pick-atkinson-hyperlegible-next";font-weight:700;font-display:swap;src:url("atkinson-hyperlegible-next-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"pick-nunito";font-weight:700;font-display:swap;src:url("nunito-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"pick-ibm-plex-sans";font-weight:700;font-display:swap;src:url("ibm-plex-sans-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"pick-newsreader";font-weight:700;font-display:swap;src:url("newsreader-latin-700-normal.woff2") format("woff2")}
