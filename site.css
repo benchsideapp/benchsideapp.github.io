@@ -195,3 +195,4 @@ footer{border-top:2px solid var(--ink)}footer .wrap{display:flex;flex-wrap:wrap;
 
 /* ---- privacy and terms ---- */
 .legal{max-width:calc(68ch + 40px);padding-block:clamp(36px,6vw,72px) clamp(64px,8vw,110px);display:grid;gap:16px}.legal h2{font-size:26px;margin-top:22px}.legal .muted{color:var(--muted)}.legal .lead{color:var(--ink);font-weight:500}.legal ul{margin:0;padding-left:22px;display:grid;gap:10px}.legal a{overflow-wrap:anywhere}
+.upd .ucard{border:2px solid var(--ink);border-radius:26px;background:var(--surface);padding:22px;display:grid;gap:14px}.upd .uver{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}.upd .uver b{font-size:22px}.upd .uver span{color:var(--muted)}.upd .ucard .btn{justify-content:center;min-height:60px;font-size:19px}.usteps{margin:0;padding-left:24px;display:grid;gap:10px}.usteps li::marker{font-weight:700}.upd .faq p{padding-right:0}

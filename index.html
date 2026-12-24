@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#2A2C2E" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="site.css?v=4">
+<link rel="stylesheet" href="site.css?v=5">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -108,7 +108,7 @@
 <section class="proto" aria-labelledby="h-proto"><div class="wrap block">
   <div class="head"><h2 id="h-proto">Paste a protocol, then follow it at the bench</h2>
   <p>Start from pasted text, a PDF, a photo or a blank page.</p></div>
-  <ol class="run">
+  <ol class="run" tabindex="0" aria-label="Four steps of a protocol run">
     <li style="--c:var(--g1)"><div class="phone"><div class="screen"><img loading="lazy" src="img/scan.webp" width="560" height="1212" alt="The import page with four pasted steps"></div></div><h3>Paste it in</h3><p>Numbered lines become steps and “5 min” becomes a timer. This works offline.</p></li>
     <li style="--c:var(--g3)"><div class="phone"><div class="screen"><img loading="lazy" src="img/protocol.webp" width="560" height="1212" alt="A protocol being edited, with coloured steps and timers"></div></div><h3>Set it up once</h3><p>Add timers, to-dos, tables, materials, and a photo of how it should look.</p></li>
     <li style="--c:var(--g2)"><div class="phone"><div class="screen"><img loading="lazy" src="img/run.webp" width="560" height="1212" alt="A run on step 1: the first sample is being timed and the next one starts in 28 seconds"></div></div><h3>Run it</h3><p>One step at a time. Name your samples and start them a set time apart; it beeps when the next one is due.</p></li>
@@ -223,7 +223,7 @@
     <details><summary>My Samsung phone blocks the install</summary><p>Newer Galaxy phones have <b>Auto Blocker</b>, which stops every app from outside the store. It is in <b>Settings, Security and privacy</b>. Turn it off to install BenchSide, then turn it back on.</p></details>
     <details><summary>Play Protect shows a warning</summary><p>Google shows this for apps it has not seen often. Check that the file came from this page. If it did, choose <b>More details</b>, then <b>Install anyway</b>. If you are not comfortable with that, the browser version needs no install.</p></details>
     <details><summary>It says “App not installed”</summary><p>Check that you have some free storage and that the download finished, then try again. If it still fails, the copy already on your phone may be signed differently. Save a backup from <b>Settings</b> in BenchSide first, because uninstalling deletes what is stored on the phone. Then uninstall it, install the new file and restore the backup.</p></details>
-    <details><summary>A timer finished but nothing rang</summary><p>Allow notifications and alarms for BenchSide in your phone's settings, and check that the phone is not on silent or Do Not Disturb. In a browser, timers only ring while the page is open.</p></details>
+    <details><summary>A timer finished but nothing rang</summary><p>On Android, timers and alarms ring at your phone's <b>alarm</b> volume, with BenchSide closed or the phone locked. Open <b>Settings</b> in BenchSide: under <b>Alarms &amp; notifications</b> it says if your phone is holding it back, with a button to fix it, and <b>Test the alarm</b> lets you try. In a browser, timers only ring while BenchSide is open.</p></details>
     <details><summary>I used the old browser address and my work is missing</summary><p>Browsers keep saved work separately for each address. Open the old address in the same browser and tap <b>Move my work and open it</b>. If you sync with Google Drive, signing in here brings it back as well.</p></details>
     <details><summary>My things are not on my other device</summary><p>Sign in with the same Google account on both, open the app on both while they are online, and look at the cloud symbol at the top of Home.</p></details>
     <details><summary>I deleted something by mistake</summary><p>Look in the <b>Bin</b>. Deleted items stay there for 30 days.</p></details>
