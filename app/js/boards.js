@@ -343,7 +343,7 @@
   const BASE_CSS = (window.BSSwitch ? BSSwitch.CSS : "") + "input[type=range][aria-label*=' to exit']{touch-action:none}:host{all:initial;display:block;position:absolute;inset:0;font-family:'Figtree',system-ui,sans-serif;-webkit-font-smoothing:antialiased}" +
     ".dc-root{position:absolute;inset:0}.dc-root>*{width:100% !important;height:100% !important}button{font-family:inherit}" +
     // the page is notebook paper, and so is the bar on top of it (--paper is in index.html); headings take the font picked for them
-    ".dc-root>div,.dc-root>div>header,.bs-side,.bs-side>header,[aria-label='Focus mode'],[aria-label='Pipetting mode']{background:var(--paper) var(--bg)!important}.dc-root>div>header,.bs-side>header{border-bottom-color:transparent!important}.bs-split{background-origin:content-box!important}" +
+    ".dc-root>div,.dc-root>div>header,.bs-side,.bs-side>header,[aria-label='Focus mode']:not(button),[aria-label='Pipetting mode']:not(button){background:var(--paper) var(--bg)!important}.dc-root>div>header,.bs-side>header{border-bottom-color:transparent!important}.bs-split{background-origin:content-box!important}" +
     "h1,h2,h3{font-family:var(--f-head,inherit)!important}" +
     "*:focus-visible{outline:3px solid var(--accent,#965A0B);outline-offset:2px}" +
     "button[aria-label^='Remove one from']{width:38px!important;height:38px!important}" +

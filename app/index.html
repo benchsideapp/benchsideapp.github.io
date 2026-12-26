@@ -851,13 +851,17 @@ html{touch-action:pan-x pan-y}
 :is(body[data-r=scan],body[data-r=colonies],body[data-r=sync],body[data-r=bin],body[data-r=search]) #main .small{font-size:14.5px;line-height:1.45}body[data-r=sync] #main .bkrow{min-height:56px;border-bottom:1.5px solid var(--strk);font-weight:600;font-size:16px}
 @media (min-width:900px){.dt:not(.open){max-width:1040px;margin-inline:auto;width:100%}.dt.open .dtgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.dt.open .p-table{display:flex!important;position:sticky;top:calc(var(--hdr,64px) + 74px)}.dt.open[data-tab=table] .p-graph{display:flex}:is(body[data-r=scan],body[data-r=colonies],body[data-r=sync],body[data-r=bin],body[data-r=search]) #main>.stack{max-width:760px;margin-inline:auto}}
 /* the login page */
-#welcome{position:fixed;inset:0;z-index:55;overflow:auto;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;transition:opacity .24s ease,transform .24s ease}
+#welcome{position:fixed;inset:0;z-index:55;overflow:auto;background:var(--paper) var(--bg);color:var(--ink);display:flex;flex-direction:column;transition:opacity .24s ease,transform .24s ease}
 #welcome.out{opacity:0;transform:scale(1.02);pointer-events:none}
-#welcome .whero{position:relative;flex:1 0 auto;min-height:258px;background:var(--glow);color:#FFFDF9;display:grid;place-items:center;padding:calc(26px + var(--sa-t,0px)) 24px 14px;text-align:center;box-sizing:border-box}
-#welcome .wedge{position:absolute;left:0;top:calc(100% - 1px);width:100%;height:34px;fill:var(--glow)}
+/* leaving: the liquid runs on into the bar while the rest fades (BSWelcome.close moves it) */
+#welcome.away{pointer-events:none;overflow:hidden;background:transparent;transition:none}#welcome.away .wh,#welcome.away .wbox{opacity:0;transition:opacity .16s}
+/* The liquid is where the app keeps it: under the buttons on a phone, beside them on a tablet. The opening lands in it (splash.js). */
+#welcome .whero{position:relative;flex:1 0 auto;min-height:216px;display:grid;place-items:center;padding:calc(22px + var(--sa-t,0px)) 24px 10px;text-align:center;box-sizing:border-box}#welcome .whero .wave{display:none}
+#welcome .wfoot{position:relative;flex:0 0 auto;display:grid;place-items:center;padding:12px 20px calc(14px + var(--sa-b,0px));background:var(--amb);box-shadow:0 24px 0 var(--amb);color:#16201C}
+#welcome .bsfl{--fill:var(--amb);--am:var(--ink)}#welcome .bsfl .gl path{stroke:var(--ink)}#welcome .bsfl .gl rect,#welcome .bsfl .ln rect{fill:var(--ink)}#welcome .bsfl .tk{stroke:var(--ink)}#welcome .bsfl .hl{stroke:var(--bg)}
 #welcome .wh{display:flex;flex-direction:column;align-items:center;gap:8px}#welcome .wfl{width:clamp(104px,calc(var(--vh,1vh)*17),168px);height:auto}
 #welcome h1{margin:0;font-size:36px;line-height:1.1;font-weight:700;color:inherit;overflow-wrap:anywhere}#welcome p{margin:0}#welcome .wh p{font-size:18px;line-height:1.35;opacity:.92}
-#welcome .wbody{flex:0 0 auto;display:grid;place-items:center;padding:52px 20px calc(18px + var(--sa-b,0px))}
+#welcome .wbody{flex:0 0 auto;display:grid;place-items:center;padding:6px 20px 44px}
 #welcome .wbox{width:100%;max-width:440px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
 #welcome.go .wbox>*{animation:wIn .46s .08s cubic-bezier(.2,.9,.3,1) backwards}#welcome.go .wbox>:nth-child(2){animation-delay:.16s}#welcome.go .wbox>:nth-child(n+3){animation-delay:.24s}#welcome.go .wh{animation:wIn .4s cubic-bezier(.2,.9,.3,1) backwards}
 @keyframes wIn{from{opacity:0;transform:translateY(14px)}}
@@ -870,13 +874,15 @@ html{touch-action:pan-x pan-y}
 #welcome .wgo.ink{background:var(--accent);color:var(--accent-ink)}#welcome .wgo:active{transform:scale(.97)}#welcome .wgo:disabled{opacity:.6}#welcome .wgo svg{width:23px;height:23px}
 #welcome .wskip{min-height:48px;padding:0 18px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 #welcome .wfine{font-size:13.5px;line-height:1.4;color:var(--muted)}#welcome .wfine button{min-height:44px;margin:-12px 0;padding:0 6px;border:0;background:transparent;font:inherit;color:var(--ink);font-weight:600;text-decoration:underline}
+#welcome .wfine a{color:inherit;font-weight:600}#welcome .wfoot :is(.wfine,.wfine button,.wskip,.wnote,.wmsg){color:#16201C}#welcome .wfoot .wmsg.bad{font-weight:700}
 #welcome .wmsg:empty{display:none}#welcome .wmsg{font-size:15px;color:var(--muted)}#welcome .wmsg.bad{color:var(--dead)}
 #welcome .wname{width:100%;display:flex;flex-direction:column;gap:8px;text-align:left;font-size:16px;font-weight:700}#welcome .wname input{min-height:60px;border:2px solid var(--out);border-radius:18px;font-size:19px;font-weight:600;padding:0 16px;background:var(--surface);color:var(--ink);box-sizing:border-box;width:100%}
 #welcome .wav{position:relative;width:104px;height:104px;border-radius:50%;border:3px solid #FFFDF9;background:#FBF1E2;color:#6E4208;display:grid;place-items:center;font-size:42px;font-weight:700;overflow:hidden}#welcome .wav img{width:100%;height:100%;object-fit:cover}
 #welcome .wspin{width:46px;height:46px;border-radius:50%;border:4px solid color-mix(in srgb,var(--ink) 18%,transparent);border-top-color:var(--accent);animation:wSpin .8s linear infinite}@keyframes wSpin{to{transform:rotate(360deg)}}
-@media (max-height:700px){#welcome .whero{min-height:200px;padding-top:calc(16px + var(--sa-t,0px))}#welcome .wfl{width:88px}#welcome h1{font-size:30px}#welcome .wh p{font-size:16px}#welcome .wbody{padding-top:44px}#welcome .wbox{gap:12px}}
-@media (min-width:640px) and (orientation:landscape),(min-width:1000px){#welcome{flex-direction:row}#welcome .whero{flex:1 1 46%;min-height:100%;padding:24px 40px}#welcome .wbody{flex:1 1 54%;overflow:auto;padding:24px 40px 24px 72px}#welcome .wfl{width:min(calc(var(--vw,1vw)*24),calc(var(--vh,1vh)*38),260px)}#welcome h1{font-size:clamp(30px,calc(var(--vw,1vw)*4.4),54px)}#welcome .wh p{font-size:clamp(16px,calc(var(--vw,1vw)*1.8),22px)}
-  #welcome .wedge{left:calc(100% - 1px);top:0;width:44px;height:100%}#welcome .wedge path{d:path("M0 0H140C400 6 400 10 220 16S-60 24 180 30 340 38 220 40H0Z")}#welcome .wbox{max-width:480px;margin:auto}}
+@media (max-height:700px){#welcome .whero{min-height:150px;padding-top:calc(14px + var(--sa-t,0px))}#welcome .wfl{width:84px}#welcome h1{font-size:30px}#welcome .wh p{font-size:16px}#welcome .wbody{padding-bottom:38px}#welcome .wbox{gap:11px}}
+@media (min-width:900px),(min-width:640px) and (max-height:520px){#welcome{display:grid;grid-template:1fr auto auto 1fr/46fr 54fr}#welcome .whero{grid-area:1/1/-1/2;position:sticky;top:0;height:calc(var(--vh,1vh)*100);min-height:0;padding:24px 40px;background:var(--amb);color:#16201C}#welcome .whero .wave.side{display:block}#welcome .wbody{grid-area:2/2;padding:24px 40px 26px 64px}#welcome .wfoot{grid-area:3/2;padding:0 40px 24px 64px;background:none;box-shadow:none;color:inherit}#welcome .wfoot .wave{display:none}
+  #welcome .wfl{--ink:#16201C;--bg:var(--amb);--fill:#FFFDF9;width:min(calc(var(--vw,1vw)*24),calc(var(--vh,1vh)*38),260px)}#welcome h1{font-size:clamp(30px,calc(var(--vw,1vw)*4.4),54px)}#welcome .wh p{font-size:clamp(16px,calc(var(--vw,1vw)*1.8),22px)}#welcome .wbox{max-width:480px}
+  #welcome .wfoot.wfoot :is(.wfine,.wnote,.wmsg){color:var(--muted)}#welcome .wfoot.wfoot :is(.wfine button,.wfine a,.wskip){color:var(--ink)}#welcome .wfoot.wfoot .wmsg.bad{color:var(--dead)}}
 /* Tablets and wide windows. --rail is the room the side menu takes; everything else sits to the right of it and fills the rest.
    Portrait tablets keep the bottom bar. A phone on its side gets the slim side menu too, because height is what it lacks.
    The same two rules are in js/boards-wide.js (rail, short). */
@@ -6763,11 +6769,11 @@ const BSWelcome = (() => {
   const q = s => el && el.querySelector(s);
   const say = (m, bad) => { const n = q(".wmsg"); if (n) { n.textContent = m || ""; n.classList.toggle("bad", !!bad); } };
   const point = (d, title, text) => `<li><span class="wico" aria-hidden="true">${S_ICO(d, 22, 2)}</span><span><b>${title}</b><span>${text}</span></span></li>`;
-  // amber top with the flask, then the content: side by side on a tablet
-  function draw(title, lead, html, name, pic) {
+  // the flask and the name, then the content, then the buttons in the liquid. On a tablet the liquid is at the side, with the flask in it
+  function draw(title, lead, html, act, name, pic) {
     step = name;
-    q(".whero").innerHTML = `<div class="wh">${pic || BSSplash.flask("wfl")}<h1>${title}</h1><p>${lead}</p></div><svg class="wedge" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H400V14C350 40 310 40 260 22S150-6 90 18 20 34 0 22Z"/></svg>`;
-    q(".wbody").innerHTML = `<div class="wbox">${html}</div>`;
+    q(".whero").innerHTML = `${BSSplash.WAVE}<div class="wh">${pic || BSSplash.flask("wfl")}<h1>${title}</h1><p>${lead}</p></div>`;
+    q(".wbody").innerHTML = html ? `<div class="wbox">${html}</div>` : ""; q(".wfoot").innerHTML = `${BSSplash.WAVE}<div class="wbox">${act}</div>`;
     el.classList.remove("go"); void el.offsetWidth; el.classList.add("go");
   }
   function hello(note) {
@@ -6776,22 +6782,30 @@ const BSWelcome = (() => {
       ${note ? `<p class="wnote" role="status">${esc(note)}</p>` : ""}
       <ul class="wpoints">${point('<path d="M4 12a8 8 0 0 1 14-5l2 2M20 5v4h-4M20 12a8 8 0 0 1-14 5l-2-2M4 19v-4h4"/>', "In step everywhere", "Your protocols, notes and counts on phone and tablet.")}
         ${point('<path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>', "Your data stays yours", "It syncs to a BenchSide folder in your own Google Drive.")}
-        ${point('<path d="M5 13l4.500 4.500L19 7"/>', "Free", "No ads and no locked tools.")}</ul>
+        ${point('<path d="M5 13l4.500 4.500L19 7"/>', "Free", "No ads and no locked tools.")}</ul>`, `
       <div class="wact">${mode ? `<button type="button" class="wgo" data-w="google">${GOOGLE_G}<span>Continue with Google</span></button>` : `<p class="wnote">Sign-in works in the Android app.</p>`}
         <p class="wmsg small" aria-live="polite"></p>
         <button type="button" class="wskip" data-w="skip">Use without an account</button></div>
       <p class="wfine">Signing in shares your email, name and photo with BenchSide. <a href="${SITE_URL}privacy.html" target="_blank" rel="noopener">Privacy policy</a> and <a href="${SITE_URL}terms.html" target="_blank" rel="noopener">terms</a>. <button type="button" data-w="privacy">In short</button></p>`, "hello");
   }
-  function wait(text) { draw("BenchSide", esc(text), `<span class="wspin" aria-hidden="true"></span><p class="wmsg small" aria-live="polite"></p><button type="button" class="wskip" data-w="skip">Carry on without waiting</button>`, "wait"); }
+  function wait(text) { draw("BenchSide", esc(text), `<span class="wspin" aria-hidden="true"></span>`, `<p class="wmsg small" aria-live="polite"></p><button type="button" class="wskip" data-w="skip">Carry on without waiting</button>`, "wait"); }
   function name() {
     const on = Drive.connected(), who = userName();
     draw(who ? `Hello, ${esc(who)}` : "Hello", on ? "You are signed in and sync is on" : "You are signed in", `
       <label class="wname"><span>What should we call you?</span><input id="w-name" maxlength="30" autocomplete="given-name" enterkeyhint="done" value="${esc(who)}" placeholder="Your name"></label>
-      <p class="wnote">${on ? "Your work will show up on every device where you sign in." : "Sync is off for now. Turn it on in Settings, under Sync, backup & restore."}</p>
+      <p class="wnote">${on ? "Your work will show up on every device where you sign in." : "Sync is off for now. Turn it on in Settings, under Sync, backup & restore."}</p>`, `
       <div class="wact"><button type="button" class="wgo ink" data-w="done"><span>Start</span></button></div>`, "name", `<span class="avatarbtn wav" aria-hidden="true">${avatarInner()}</span>`);
     q("#w-name").onkeydown = e => { if (e.key === "Enter") finish(); };
   }
-  function close() { setPref("welcomed", true); if (!el) return; const old = el; el = null; step = ""; old.classList.add("out"); document.body.classList.remove("welcoming"); BSTheme.bars(null); ["#top", "#main", "#bsScreen", "nav.tabs"].forEach(s => { const n = $(s); if (n) n.inert = false; }); setTimeout(() => old.remove(), 260); state.greet = null; render(); }
+  // the element that holds the liquid now, and whether it is at the side
+  const liquid = (w = el) => { if (!w) return null; const side = getComputedStyle(w).display === "grid"; return { node: w.querySelector(side ? ".whero" : ".wfoot"), side }; };
+  /** Lets the liquid run on into the bar. Gives back how long that takes. */
+  function leave(old) {
+    const nav = $("nav.tabs"), l = liquid(old); if (!old.animate || matchMedia("(prefers-reduced-motion: reduce)").matches || !nav || getComputedStyle(nav).display === "none") { old.classList.add("out"); return 260; }
+    const a = BSFit.rect(l.node), b = BSFit.rect(nav), far = l.side ? b.right - a.right : b.top - a.top; old.classList.add("away");
+    l.node.animate([{ transform: "none" }, { transform: `translate${l.side ? "X" : "Y"}(${far.toFixed(1)}px)` }], { duration: 460, easing: "cubic-bezier(.45,0,.2,1)", fill: "forwards" }); return 460;
+  }
+  function close() { setPref("welcomed", true); if (!el) return; const old = el; el = null; step = ""; const ms = leave(old); document.body.classList.remove("welcoming"); BSTheme.bars(null); ["#top", "#main", "#bsScreen", "nav.tabs"].forEach(s => { const n = $(s); if (n) n.inert = false; }); setTimeout(() => old.remove(), ms); state.greet = null; render(); }
   function finish() { const v = (q("#w-name").value || "").trim().slice(0, 30); if (v && v !== pref("userName", "")) setPref("userName", v); close(); }
   async function google() {
     if (busy) return; busy = true; const b = q("[data-w=google]"); if (b) b.disabled = true; say("Opening Google…");
@@ -6803,13 +6817,13 @@ const BSWelcome = (() => {
   const settled = () => Promise.race([Promise.resolve(Account.settled).catch(() => {}), new Promise(r => setTimeout(r, 4000))]);
   function show(note, waiting) {
     if (!el) {
-      closeSheet(); el = document.createElement("section"); el.id = "welcome"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Welcome to BenchSide"); el.innerHTML = '<div class="whero"></div><div class="wbody"></div>'; document.body.appendChild(el);
-      document.body.classList.add("welcoming"); BSTheme.bars("dark"); ["#top", "#main", "#bsScreen", "nav.tabs"].forEach(s => { const n = $(s); if (n) n.inert = true; });
+      closeSheet(); el = document.createElement("section"); el.id = "welcome"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Welcome to BenchSide"); el.innerHTML = '<div class="whero"></div><div class="wbody"></div><div class="wfoot"></div>'; document.body.appendChild(el);
+      document.body.classList.add("welcoming"); ["#top", "#main", "#bsScreen", "nav.tabs"].forEach(s => { const n = $(s); if (n) n.inert = true; });
       el.addEventListener("click", e => { const b = e.target.closest("[data-w]"); if (!b) return; haptic("tap"); const a = b.dataset.w; if (a === "google") google(); else if (a === "skip") close(); else if (a === "done") finish(); else if (a === "privacy") openPrivacySheet(); });
     }
     if (waiting) { wait("Signing you in…"); setTimeout(() => { if (el && step === "wait" && !Account.user) hello("That is taking longer than usual. You can try again."); }, 15000); } else hello(note);
   }
-  return { show, close, get open() { return !!el; },
+  return { show, close, liquid, get open() { return !!el; },
     back() { if (step !== "wait") return false; hello(); return true; }, // out of the waiting page; from the others the phone leaves the app
     // the website comes back from Google with a fresh page, so the account can appear while this screen waits
     async user() { if (el && step === "wait" && Account.user) { await settled(); if (el && step === "wait") name(); } },

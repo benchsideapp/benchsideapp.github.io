@@ -38,7 +38,7 @@
     return "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${art}</svg>`);
   }
 
-  /* Android's clock, signal and battery icons. bars("dark") while something dark covers the top (the opening, the login page, a photo),
+  /* Android's clock, signal and battery icons. bars("dark") while something dark covers the top (the opening, a photo),
      bars(null) when it has gone, bars() to set them again. Android's own "DARK" means white icons. Does nothing in a browser. */
   const over = []; let sent = "";
   function bars(x) {

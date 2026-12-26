@@ -1,5 +1,5 @@
 /* BenchSide opening: the flask fills, the tick is drawn, and the amber runs down, uncovers the app and comes to rest as the bar at the bottom
- * (on a tablet it runs to the side, into the bar there; on a page with no bar it runs out at the bottom). The bar's own wave is what it lands as.
+ * (on a tablet it runs to the side, into the bar there). On a first launch it comes to rest as the liquid of the login page, in the same two places. The wave there is what it lands as.
  * On every fresh launch, never when the app comes back from the background. A tap skips it; with reduced motion it is a still picture for a moment.
  * Loaded first in <body>, so nothing flashes before it. The app draws itself underneath meanwhile: this never holds it up.
  * BSSplash.flask(cls) is the same drawing for the login page. */
@@ -56,7 +56,7 @@
   }
   /* Where the liquid is going: down to the top of the bar, left to the side of it, or out of the picture. */
   function pour(sp, ms, bars) {
-    const nav = $("nav.tabs"), at = nav && getComputedStyle(nav).display !== "none" && !$("#welcome") ? BSFit.rect(nav) : null, all = BSFit.rect(sp), side = !!at && at.height > at.width;
+    const wel = window.BSWelcome && BSWelcome.liquid(), tabs = $("nav.tabs"), nav = wel ? wel.node : tabs && getComputedStyle(tabs).display !== "none" ? tabs : null, at = nav ? BSFit.rect(nav) : null, all = BSFit.rect(sp), side = wel ? wel.side : !!at && at.height > at.width;
     const far = side ? at.right - all.right : at ? at.top - all.top : all.height + 60, move = side ? "X" : "Y", coats = sp.querySelector(".coats"), con = sp.querySelector(".con"), waves = sp.querySelectorAll(".wave");
     // the same moment of the same wave, so that nothing jumps when the bar takes over
     if (at) { sp.style.setProperty("--tab", nav.style.getPropertyValue("--tab") || 0); const own = nav.querySelectorAll(".wave svg"), n = own.length; sp.querySelectorAll(".wave svg").forEach((x, i) => { const a = x.getAnimations()[0], b = own[i % n].getAnimations()[0]; if (a && b && b.startTime != null) a.startTime = b.startTime; }); }
@@ -70,7 +70,7 @@
       sp.remove(); if (!at) return; // the bar takes over: it bobs once, and its buttons float up
       if (!side) nav.animate(frames(40, u => ({ translate: `0 ${(9 * Math.exp(-5.4 * u) * Math.sin(12.35 * u)).toFixed(2)}px` })), { duration: 1300, easing: "linear" });
       nav.querySelectorAll(".wave").forEach(swell(u => 7.1 * u * Math.exp(-5.5 * u) * (1 - u), 1300));
-      nav.querySelectorAll(".in>a").forEach((a, i) => a.animate([{ opacity: 0, translate: "0 30px" }, { opacity: 1, translate: "0 -4px", offset: 0.68 }, { opacity: 1, translate: "0 0" }], { duration: 400, delay: i * 50, easing: "cubic-bezier(.25,.8,.35,1)", fill: "backwards" }));
+      nav.querySelectorAll(wel ? ".wh>*,.wbox>*" : ".in>a").forEach((a, i) => a.animate([{ opacity: 0, translate: "0 30px" }, { opacity: 1, translate: "0 -4px", offset: 0.68 }, { opacity: 1, translate: "0 0" }], { duration: 400, delay: i * 50, easing: "cubic-bezier(.25,.8,.35,1)", fill: "backwards" }));
     }, ms);
   }
   /* The bar keeps moving while the app is being used. After a minute without a touch it slows down and rests, and so does the battery; a touch sets it going again. */
@@ -98,5 +98,5 @@
     return true;
   };
   if ((at === "home" || at === "") && fresh()) show();
-  window.BSSplash = { show, end, flask, get open() { return !!el; } };
+  window.BSSplash = { show, end, flask, WAVE, get open() { return !!el; } };
 })();
