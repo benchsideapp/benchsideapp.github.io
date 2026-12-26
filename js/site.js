@@ -198,7 +198,6 @@ const conc = um => um >= 1000 ? nice(um / 1000) + " mM" : nice(um) + " µM";
     const R = document.documentElement.style; if (t === "amber") ["--tint-glow", "--tint-acc"].forEach(k => R.removeProperty(k)); else { R.setProperty("--tint-glow", T[t][0]); R.setProperty("--tint-acc", T[t][1]); } document.documentElement.toggleAttribute("data-tint", t !== "amber"); };
   const keys = (l, f) => l.forEach((b, i) => { b.onclick = () => f(b); b.onkeydown = e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); const n = l[(i + d + l.length) % l.length]; f(n); n.focus(); } }; });
   keys(sw, b => { t = b.dataset.t; paint(); }); keys(md, b => { m = b.dataset.m; paint(); });
-  if (matchMedia("(prefers-color-scheme: dark)").matches) { m = "_d"; paint(); }
 })();
 
 /* ---- all tools ---- */

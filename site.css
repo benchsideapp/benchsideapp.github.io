@@ -1,9 +1,7 @@
 :root{
   --bg:#F2F2F0;--surface:#FFF;--ink:#16201C;--muted:#55625C;--line:#D2D9D6;--accent:#965A0B;--on:#FFF;--mixb:#FFF;--tint:16%;--glow:#F2BE62;
   --g1:#2F7FB0;--g2:#C1532C;--g3:#3E9B5C;--g4:#8C5BB5;--g5:#C99A1E;--g6:#C24A84;--g7:#3A9C9A;--g8:#6B7280;--g9:#8A7352;--g10:#7F9A1C;--g11:#D07A22;--g12:#5B6F8F;--g13:#A24BB0;--g14:#2A8CA6;--g15:#2F55A4;
-  --spring:cubic-bezier(.3,1.6,.5,1);--liq:var(--glow);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#2A2C2E;--surface:#383B3D;--ink:#F1F2EF;--muted:#BCC1BE;--line:#54585B;--accent:#E2A048;--on:#1A1206;--mixb:#2A2C2E;--tint:22%;--glow:#7A4C0C;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#2A2C2E;--surface:#383B3D;--ink:#F1F2EF;--muted:#BCC1BE;--line:#54585B;--accent:#E2A048;--on:#1A1206;--mixb:#2A2C2E;--tint:22%;--glow:#7A4C0C;color-scheme:dark}
+  --spring:cubic-bezier(.3,1.6,.5,1);--liq:var(--glow);color-scheme:only light}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
@@ -39,7 +37,6 @@ img,svg{display:block}img{max-width:100%;height:auto}
 
 /* phone */
 .phone{border:2px solid var(--ink);background:#16201C;border-radius:44px;padding:9px;width:100%}
-:root[data-theme=dark] .phone{background:#050505}
 .screen{position:relative;border-radius:34px;overflow:hidden;aspect-ratio:560/1212;background:#F2F2F0}
 .screen img{width:100%;height:100%;object-fit:cover;object-position:top}
 
@@ -86,7 +83,6 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
 .groups button[aria-checked=true]{border-color:var(--ink);background:color-mix(in srgb,var(--c) 12%,var(--mixb))}.groups i{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink)}
 .plate{display:grid;grid-template-columns:18px repeat(12,minmax(0,1fr));gap:clamp(2px,.5vw,6px);align-items:center;touch-action:pan-y;user-select:none;-webkit-user-select:none;font-size:13px;font-weight:600;color:var(--muted);text-align:center;border-radius:14px}
 .plate i{aspect-ratio:1;border-radius:50%;border:1.5px solid #16201C;background:#fff;cursor:pointer;transition:background-color .15s,transform .3s var(--spring)}.plate i.hit{transform:scale(1.22)}.plate:focus-visible i.cur{outline:3px solid var(--accent);outline-offset:1px}
-:root[data-theme=dark] .plate i{border-color:#C9C9C9}
 .tubes svg{width:100%;max-height:170px}.gelbox{position:relative;border-radius:18px;overflow:hidden;border:2px solid var(--ink)}
 .gelbox svg{width:100%}.gelbox input{position:absolute;inset:0;width:100%;height:100%;opacity:0;touch-action:none;cursor:ns-resize}.gelbox:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:3px}
 .body.split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:center}
@@ -184,7 +180,6 @@ footer{border-top:2px solid var(--ink)}footer .wrap{display:flex;flex-wrap:wrap;
 
 /* ---- the colour of the liquid ---- */
 :root[data-tint]{--glow:var(--tint-glow);--accent:var(--tint-acc)}
-@media (prefers-color-scheme:dark){:root[data-tint]:not([data-theme=light]){--accent:var(--tint-glow);--glow:color-mix(in srgb,var(--tint-glow) 55%,#1c1e20)}}
 .look{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:clamp(32px,7vw,110px);align-items:center}.copy2{display:grid;gap:20px;justify-items:start}.copy2 .sub{color:var(--muted);font-size:clamp(17px,1.5vw,19.5px);max-width:46ch}
 .look .screen img{position:absolute;inset:0;opacity:0;transition:opacity .35s}.look .screen img.on{opacity:1}
 .swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:100%;max-width:600px}.swatches button{border:2px solid var(--ink);border-radius:20px;background:var(--surface);padding:0 8px 12px;font-weight:600;font-size:15.5px;line-height:1.2;display:grid;gap:10px;overflow:hidden;transition:transform .2s var(--spring)}.swatches button:active{transform:scale(.96)}
